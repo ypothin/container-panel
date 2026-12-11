@@ -85,7 +85,6 @@ class GroupItem extends PopupMenu.PopupBaseMenuItem {
         this.label.text = group.name;
         this._kindIcon.icon_name = KIND_ICON[group.kind] ?? 'folder-symbolic';
         this._arrow.icon_name = collapsed ? 'pan-end-symbolic' : 'pan-down-symbolic';
-        this._countLabel.text = `${group.running}/${total}`;
         this.accessible_name = group.kind === 'pod'
             ? _('Pod %s, %d of %d running').format(group.name, group.running, total)
             : _('Compose project %s, %d of %d running').format(group.name, group.running, total);
@@ -95,8 +94,29 @@ class GroupItem extends PopupMenu.PopupBaseMenuItem {
         else
             this.remove_style_class_name('container-panel-stopped');
 
-        this._startButton.visible = group.running < total;
-        this._stopButton.visible = group.running > 0;
+        this._syncBusy();
+    }
+
+    /** While a group action runs: "starting…"/"stopping…" instead of the buttons. */
+    setBusy(verb) {
+        if (this.destroyed)
+            return;
+        this._busy = verb;
+        this._syncBusy();
+    }
+
+    _syncBusy() {
+        const group = this.group;
+        const total = group.members.length;
+        if (this._busy) {
+            this._countLabel.text = this._busy === 'start' ? _('starting…') : _('stopping…');
+            this._startButton.visible = false;
+            this._stopButton.visible = false;
+        } else {
+            this._countLabel.text = `${group.running}/${total}`;
+            this._startButton.visible = group.running < total;
+            this._stopButton.visible = group.running > 0;
+        }
     }
 
     /** @param {string|null} summary e.g. "3,2 % · 45 Mo", or null to hide */

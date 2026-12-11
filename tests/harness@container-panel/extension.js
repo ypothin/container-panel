@@ -157,7 +157,24 @@ export default class Harness extends Extension {
                 dump('group-started');
                 indicator().menu.close();
             }],
-            [43, () => log('DONE')],
+            // Dependency order: cp-dc = db (healthy after ~4 s) <- mig (exits 0) <- web.
+            [43, () => {
+                indicator().menu.open();
+                const g = findGroup('cp-dc');
+                g._handlers.onGroupAction(g.group, 'start');
+            }],
+            [45, () => dump('deps-starting')],
+            [54, () => dump('deps-started')],
+            [55, () => {
+                const g = findGroup('cp-dc');
+                g._handlers.onGroupAction(g.group, 'stop');
+            }],
+            [56, () => dump('deps-stopping')],
+            [59, () => {
+                dump('deps-stopped');
+                indicator().menu.close();
+            }],
+            [60, () => log('DONE')],
         ];
         steps.map(([s, fn]) => GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, s, () => {
             try {

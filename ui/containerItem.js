@@ -25,6 +25,9 @@ const BUSY_TEXT = {
     pause: () => _('pausing…'),
     unpause: () => _('resuming…'),
     kill: () => _('killing…'),
+    stopping: () => _('stopping…'),
+    starting: () => _('starting…'),
+    waiting: dependency => _('waiting for %s…').format(dependency),
 };
 
 function iconFor(c) {
@@ -118,8 +121,15 @@ class ContainerItem extends PopupMenu.PopupSubMenuMenuItem {
     }
 
     /** Shows "name — stopping…" until clearBusy(); stop can take 10 s. */
-    setBusy(verb) {
+    /**
+     * @param {string} verb an action, or 'waiting' (group start)
+     * @param {string} [detail] for 'waiting': the dependency's name
+     */
+    setBusy(verb, detail = null) {
+        if (this.destroyed)
+            return;
         this._busy = verb;
+        this._busyDetail = detail;
         this.add_style_class_name('container-panel-busy');
         this._syncLabel();
     }
@@ -133,7 +143,7 @@ class ContainerItem extends PopupMenu.PopupSubMenuMenuItem {
     }
 
     _syncLabel() {
-        const busy = this._busy ? BUSY_TEXT[this._busy]?.() : null;
+        const busy = this._busy ? BUSY_TEXT[this._busy]?.(this._busyDetail) : null;
         const name = this.container.displayName ?? this.container.name;
         this.label.text = busy ? `${name} — ${busy}` : name;
     }

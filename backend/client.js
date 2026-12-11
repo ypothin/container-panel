@@ -110,6 +110,19 @@ export class EngineClient {
         return new Map(list.map(c => [c.Id, {podName: c.PodName || null, isInfra: Boolean(c.IsInfra)}]));
     }
 
+    /**
+     * Podman only: ids of the containers this one requires (`--requires`,
+     * used by podman-compose). Only the libpod inspect exposes them.
+     * @returns {Promise<string[]>}
+     */
+    async requiredContainers(id, cancellable = null) {
+        if (this.engine !== 'podman')
+            return [];
+        const info = await this._request('GET',
+            `/v4.0.0/libpod/containers/${encodeURIComponent(id)}/json`, {cancellable});
+        return info.Dependencies ?? [];
+    }
+
     inspect(id, cancellable = null) {
         return this._request('GET', `/containers/${encodeURIComponent(id)}/json`, {cancellable});
     }
@@ -226,6 +239,8 @@ export function summarize(c, extra = {}) {
         // Set by docker compose and podman-compose.
         composeProject: labels['com.docker.compose.project'] ?? null,
         composeService: labels['com.docker.compose.service'] ?? null,
+        // docker compose only (podman-compose uses --requires instead).
+        dependsOnLabel: labels['com.docker.compose.depends_on'] ?? null,
         pod: extra.podName ?? null,       // Podman only
         isInfra: extra.isInfra ?? false,  // the pod's internal "infra" container
     };

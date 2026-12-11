@@ -17,6 +17,7 @@ import {podmanInstalled, activatePodmanSocket} from '../backend/detect.js';
 import {ContainerStore} from '../model/store.js';
 import {StatsPoller} from '../model/stats.js';
 import {groupContainers} from '../model/grouping.js';
+import {startGroup, stopGroup} from '../model/groupRunner.js';
 import {ContainerItem, statsSummary} from './containerItem.js';
 import {GroupItem} from './groupItem.js';
 
@@ -36,6 +37,7 @@ class ContainerIndicator extends PanelMenu.Button {
         this._settings = extension.getSettings();
         this._cancellable = new Gio.Cancellable();
         this._sections = new Map();  // engine id -> {section, header, status, items}
+        this._groupsBusy = new Map(); // group key -> 'start'|'stop' in progress
 
         // Panel button
         const box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
@@ -182,6 +184,7 @@ class ContainerIndicator extends PanelMenu.Button {
             }
             if (row.group) {
                 item.update(row.group, row.collapsed);
+                item.setBusy(this._groupsBusy.get(row.group.key) ?? null);
                 item.setStatsText(this._groupStats(row.group));
             } else {
                 item.update(row.container);
@@ -270,28 +273,67 @@ class ContainerIndicator extends PanelMenu.Button {
     }
 
     /**
-     * Starts or stops every member of a group, in parallel. (Compose
-     * dependency order is not followed: the engine restarts dependants that
-     * fail, and the user can still act on one container.)
+     * Starts or stops a whole group in dependency order (model/groupRunner.js):
+     * compose depends_on labels and Podman --requires are followed, start
+     * waits for each dependency's condition, stop goes dependants first.
      */
     _runGroupAction(engine, group, verb) {
-        const targets = group.members.filter(c => verb === 'start'
-            ? c.state !== 'running' && c.state !== 'paused'
-            : c.state === 'running' || c.state === 'paused');
-        const s = this._sections.get(engine.id);
-        const items = targets.map(c => s?.items.get(c.id)).filter(Boolean); // absent when folded
-        items.forEach(item => item.setBusy(verb));
+        // Look items up when progress arrives: rows can be rebuilt meanwhile.
+        const section = () => this._sections.get(engine.id);
+        const itemOf = id => section()?.items.get(id) ?? null;
+        const groupItem = () => itemOf(`g:${group.key}`);
+        if (this._groupsBusy.has(group.key))
+            return;
+        this._groupsBusy.set(group.key, verb);
+        groupItem()?.setBusy(verb);
 
-        Promise.allSettled(targets.map(c => engine.client.action(c.id, verb, this._cancellable)))
-            .then(results => {
-                const failed = results
-                    .map((r, i) => (r.status === 'rejected' && !isCancelled(r.reason)
-                        ? `${targets[i].displayName ?? targets[i].name}: ${r.reason.message}` : null))
-                    .filter(Boolean);
-                if (failed.length)
-                    this._showError(new Error(failed.join('\n')), group.name);
+        const onProgress = (c, phase, extra = {}) => {
+            const item = itemOf(c.id);
+            if (!item)
+                return; // folded
+            if (phase === 'waiting')
+                item.setBusy('waiting', extra.dependency.displayName ?? extra.dependency.name);
+            else if (phase === 'starting' || phase === 'stopping')
+                item.setBusy(phase);
+            else
+                item.clearBusy();
+        };
+
+        const run = verb === 'start' ? startGroup : stopGroup;
+        run(engine.client, group.members, {cancellable: this._cancellable, onProgress})
+            .then(failed => {
+                if (failed.size === 0)
+                    return;
+                const byId = new Map(group.members.map(c => [c.id, c]));
+                const lines = [...failed].map(([id, e]) =>
+                    `${byId.get(id)?.displayName ?? id}: ${this._describeGroupError(e)}`);
+                this._showError(new Error(lines.join('\n')), group.name);
             })
-            .finally(() => items.forEach(item => item.clearBusy()));
+            .catch(e => this._showError(e, group.name))
+            .finally(() => {
+                this._groupsBusy.delete(group.key);
+                groupItem()?.setBusy(null);
+                group.members.forEach(c => itemOf(c.id)?.clearBusy());
+            });
+    }
+
+    _describeGroupError(e) {
+        switch (e.reason) {
+        case 'dependency-failed':
+            return _('not started, %s failed').format(e.dependency);
+        case 'unhealthy':
+            return _('not started, %s stayed unhealthy').format(e.dependency);
+        case 'exit-code':
+            return _('not started, %s exited with code %d').format(e.dependency, e.exitCode);
+        case 'not-running':
+            return _('not started, %s stopped').format(e.dependency);
+        case 'timeout':
+            return _('not started, timed out waiting for %s').format(e.dependency);
+        case 'action':
+            return e.cause?.message ?? e.message;
+        default:
+            return e.message;
+        }
     }
 
     _openTerminal(client, args) {

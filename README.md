@@ -1,64 +1,153 @@
-# container-panel
+# Container Panel
 
 > Nom provisoire.
 
-Extension GNOME Shell (51+) pour un accès rapide aux conteneurs **Podman** et **Docker** depuis la barre du haut.
+Extension GNOME Shell pour gérer vos conteneurs **Podman** et **Docker** depuis la barre du haut :
+voir ce qui tourne, combien de ressources ça consomme, et démarrer, arrêter, ouvrir un shell ou lire
+les logs en deux clics.
 
-## Fonctionnalités (v0.1)
+<p align="center">
+  <img src="docs/screenshot-menu.png" alt="Menu de l'extension : un projet compose « shop » déplié avec ses services db et web, les stats CPU et RAM, et les actions du conteneur web" width="360">
+</p>
 
-- Nombre de conteneurs actifs dans le panneau
-- Liste **en temps réel** (flux `/events`) pour chaque moteur détecté : statut, image, uptime, santé, projet compose
-- Reconnexion automatique si le moteur redémarre (backoff 1 → 30 s, immédiat à l'ouverture du menu)
-- Le menu se met à jour sans se refermer (éléments réutilisés)
-- Stats CPU / RAM sur chaque conteneur actif, détail (processus, réseau) dans le sous-menu.
-  Demandées toutes les 2 s **uniquement quand le menu est ouvert**
-- Regroupement par **projet compose** (labels de docker compose / podman-compose) et par **pod** Podman :
-  en-tête repliable avec nombre de conteneurs actifs, stats cumulées, boutons « tout démarrer / tout arrêter ».
-  Les services sont affichés sous leur nom de service ; le conteneur « infra » des pods est masqué
-- Démarrer / arrêter / redémarrer / mettre en pause, avec état « arrêt en cours… »
-- Ports cliquables (ouverts dans le navigateur)
-- Ouvrir un shell (`exec -it`) ou suivre les logs dans le terminal
-- Copier l'ID
-- Bouton pour activer `podman.socket` s'il est inactif
+## Fonctionnalités
 
-## Architecture
+**Vue d'ensemble**
+- Icône dans la barre du haut avec le nombre de conteneurs actifs.
+- Liste mise à jour **en temps réel**. Le menu reste ouvert pendant les changements.
+- Pour chaque conteneur : état, image, uptime, santé (healthcheck), ports publiés.
+- Podman et Docker en même temps si les deux sont présents.
 
-Voir [docs/adr/0001-backend-api-socket.md](docs/adr/0001-backend-api-socket.md).
+**Ressources**
+- CPU et mémoire sur chaque conteneur actif. Le sous-menu ajoute le nombre de processus et le trafic réseau.
+- Comme dans `docker stats`, 100 % représente un cœur entier.
+- Les stats ne sont demandées que **pendant que le menu est ouvert**.
 
+**Actions**
+- Démarrer, arrêter, redémarrer, mettre en pause ou reprendre.
+- Ouvrir un shell dans le conteneur, ou suivre ses logs, dans votre terminal.
+- Ouvrir un port publié dans le navigateur.
+- Copier l'identifiant du conteneur.
+
+**Projets compose et pods**
+- Les conteneurs sont regroupés par projet compose (docker compose ou podman-compose) et par pod Podman.
+- Pour chaque groupe : nombre de conteneurs actifs (`2/3`) et stats cumulées. On replie ou déplie le groupe d'un clic sur son en-tête.
+- Les boutons ▶ et ■ démarrent ou arrêtent tout le groupe **dans l'ordre des dépendances**. Au démarrage, l'extension attend qu'une base soit « healthy » avant de lancer l'application qui en dépend. L'arrêt se fait dans l'ordre inverse.
+- Les services s'affichent sous leur nom de service compose. Le conteneur technique « infra » des pods est masqué.
+
+## Prérequis
+
+- **GNOME Shell 51**.
+- **Podman 4 ou plus récent** (rootless ou rootful), et/ou **Docker**.
+- **L'API du moteur doit être accessible par son socket** :
+  - Podman rootless : `systemctl --user enable --now podman.socket`. L'extension propose aussi un bouton pour l'activer.
+  - Docker : être membre du groupe `docker`, ou utiliser Docker rootless.
+- Un terminal pour le shell et les logs. Par défaut c'est Ptyxis, qu'on peut changer dans les préférences.
+
+L'extension cherche les sockets dans cet ordre : `$DOCKER_HOST` (s'il pointe vers un socket Unix),
+`$XDG_RUNTIME_DIR/podman/podman.sock`, `$XDG_RUNTIME_DIR/docker.sock`, `/var/run/docker.sock`,
+puis `/run/podman/podman.sock`.
+
+## Installation
+
+### Depuis les sources
+
+```bash
+git clone <url-du-dépôt> container-panel
+cd container-panel
+tools/install-dev.sh
 ```
-extension.js          enable()/disable()
-backend/client.js     API compatible Docker sur socket Unix (Soup 3) — sans dépendance au Shell
-backend/detect.js     détection des sockets, activation de podman.socket
-model/grouping.js     regroupement compose / pod (fonctions pures)
-model/stats.js        stats CPU/RAM, interrogées seulement menu ouvert — sans dépendance au Shell
-model/store.js        état en direct : /events → re-list (debounce) → 'changed' — sans dépendance au Shell
-ui/indicator.js       bouton du panneau + menu, réconcilié avec le store
-ui/containerItem.js   un conteneur (sous-menu mis à jour sur place)
-ui/groupItem.js       en-tête d'un projet compose ou d'un pod
-prefs.js              préférences Adw
+
+Le script crée un lien dans `~/.local/share/gnome-shell/extensions/` et compile le schéma des réglages.
+Ensuite, **déconnectez-vous et reconnectez-vous** : sous Wayland, GNOME Shell ne charge une nouvelle
+extension qu'à l'ouverture de session. Activez-la ensuite :
+
+```bash
+gnome-extensions enable container-panel@th3_cre4tor
 ```
+
+### Depuis une archive
+
+```bash
+tools/pack.sh                                   # crée dist/container-panel@th3_cre4tor.shell-extension.zip
+gnome-extensions install --force dist/container-panel@th3_cre4tor.shell-extension.zip
+```
+
+Puis déconnexion, reconnexion et `gnome-extensions enable`, comme ci-dessus.
+
+## Utilisation
+
+- **Cliquez sur l'icône** pour ouvrir la liste. Les conteneurs actifs apparaissent en premier.
+- **Cliquez sur un conteneur** pour voir ses détails et ses actions.
+- **Cliquez sur l'en-tête d'un groupe** pour le replier ou le déplier. Les boutons ▶ et ■ agissent sur tout le groupe.
+- Pendant une action, le conteneur indique ce qui se passe : « stopping… », ou « waiting for db… » quand il attend une dépendance.
+- En cas d'échec, une notification explique pourquoi, par exemple « mig exited with code 3 ».
+
+## Préférences
+
+Ouvrez-les depuis le menu (**Preferences**) ou avec `gnome-extensions prefs container-panel@th3_cre4tor`.
+
+| Réglage | Effet | Valeur par défaut |
+|---|---|---|
+| Container engine | Moteurs affichés : tous ceux trouvés, Podman seul ou Docker seul | Auto |
+| Top bar icon | Icône de la barre du haut, parmi plusieurs dessins ou celle de votre thème d'icônes | Conteneur vertical |
+| Show stopped containers | Afficher aussi les conteneurs arrêtés | Oui |
+| Terminal command | Terminal lancé pour le shell et les logs, appelé ainsi : `<terminal> -- <commande>` | `ptyxis` |
+
+## Ressources et confidentialité
+
+- L'extension ne parle qu'au **socket local** du moteur : aucun accès réseau, aucune donnée envoyée ailleurs.
+- **Au repos, rien n'est interrogé en boucle.** Les changements arrivent par le flux d'événements du moteur, et la liste n'est relue que lorsqu'un événement la modifie.
+- Les stats ne sont demandées que pendant que le menu est ouvert, une fois toutes les 2 s.
+- Si le moteur s'arrête, l'extension se reconnecte toute seule. Elle réessaie après 1 s, puis attend un peu plus à chaque échec, jusqu'à 30 s au maximum. Elle réessaie aussi immédiatement à chaque ouverture du menu.
+
+## Dépannage
+
+| Symptôme | Solution |
+|---|---|
+| « No container engine reachable » | Le socket n'est pas actif : `systemctl --user enable --now podman.socket`, ou bouton « Enable Podman socket » dans le menu |
+| Docker n'apparaît pas | Vérifier l'accès au socket : `docker ps` doit marcher sans `sudo` (groupe `docker`) |
+| L'extension n'apparaît pas après installation | Se déconnecter puis se reconnecter (Wayland), puis `gnome-extensions enable …` |
+| « Open shell » ou « Follow logs » n'ouvre rien | Régler le terminal dans les préférences. Il doit accepter `-- <commande>` (Ptyxis, GNOME Console, GNOME Terminal) |
+| Une modification du code n'est pas prise en compte | GNOME Shell garde le code en mémoire : se reconnecter, ou tester avec `tools/run-nested.sh` (voir Développement) |
+| Autre problème | Les logs : `journalctl -f -o cat /usr/bin/gnome-shell` |
+
+**Limites connues**
+- Pour un projet **podman-compose**, les conditions « healthy » de `depends_on` ne sont pas enregistrées sur les conteneurs. « Tout démarrer » attend donc seulement que les dépendances soient démarrées.
+- L'option compose `restart: true` n'est pas gérée. Elle sert à redémarrer les conteneurs dépendants quand une dépendance redémarre.
+- Pendant que le menu est ouvert, le texte d'uptime (« Up 5 minutes ») n'est pas mis à jour. Il est rafraîchi à chaque ouverture.
 
 ## Développement
 
-```bash
-systemctl --user enable --now podman.socket   # une fois
-gjs -m tests/smoke.js                          # teste le backend sans le Shell
-gjs -m tests/smoke.js --events 30              # écoute les événements 30 s
-gjs -m tests/store.js 30                       # affiche chaque changement du store pendant 30 s
-gjs -m tests/stats.js 10                       # stats des conteneurs actifs pendant 10 s
-gjs -m tests/grouping.js                       # tests unitaires du regroupement
-tests/run-headless.sh                          # test de bout en bout dans un GNOME Shell headless isolé
-tools/install-dev.sh                           # lien dans ~/.local/share/gnome-shell/extensions
+### Architecture
+
+Les choix structurants sont décrits dans les ADR :
+[ADR-0001](docs/adr/0001-backend-api-socket.md) (API compatible Docker sur socket Unix) et
+[ADR-0002](docs/adr/0002-group-dependency-order.md) (ordre des dépendances des groupes).
+
+```
+extension.js            enable() / disable()
+prefs.js                préférences (libadwaita)
+backend/
+  client.js             API compatible Docker sur socket Unix (libsoup 3)
+  detect.js             recherche des sockets, activation de podman.socket
+model/
+  store.js              état en direct : flux /events → relecture de la liste → signal 'changed'
+  stats.js              stats CPU/RAM, uniquement menu ouvert
+  grouping.js           regroupement par projet compose / pod
+  dependencies.js       lecture des dépendances, vagues de démarrage
+  groupRunner.js        tout démarrer / tout arrêter dans l'ordre des dépendances
+ui/
+  indicator.js          bouton de la barre du haut et menu
+  containerItem.js      ligne d'un conteneur et son sous-menu
+  groupItem.js          en-tête d'un projet compose ou d'un pod
+icons/                  icônes symboliques de la barre du haut
+schemas/                schéma GSettings
 ```
 
-`tests/run-headless.sh` lance un GNOME Shell headless avec son propre bus D-Bus, son dconf et son
-dossier d'extensions, plus une extension de test (`tests/harness@container-panel`) qui ouvre le menu,
-arrête et redémarre un conteneur `cp-test`, puis désactive et réactive l'extension.
-Il crée aussi un faux projet compose `cp-demo`. Nettoyer ensuite :
-`podman rm -f cp-test cp-demo-web-1 cp-demo-db-1`.
+`backend/` et `model/` n'importent rien de GNOME Shell : ils se testent avec `gjs` seul.
 
-Sous Wayland, GNOME Shell ne recharge le code d'une extension qu'après une déconnexion.
-Pour itérer sans quitter sa session :
+### Tester sans se déconnecter
 
 ```bash
 sudo dnf install mutter-devkit   # une fois
@@ -66,19 +155,41 @@ tools/run-nested.sh              # GNOME Shell dans une fenêtre, avec le code a
 tools/run-nested.sh --reset      # idem, en repartant des réglages par défaut
 ```
 
-Fermer la fenêtre et relancer pour tester la dernière version. Les réglages du Shell en fenêtre
-sont dans une base dconf séparée (`~/.config/dconf/container_panel_nested`) : la vraie session
-n'est pas modifiée.
+Fermez la fenêtre et relancez pour tester la dernière version. Les réglages de ce Shell en fenêtre
+sont dans une base dconf séparée (`~/.config/dconf/container_panel_nested`) : votre session n'est pas modifiée.
 
-Logs : `journalctl -f -o cat /usr/bin/gnome-shell`
+### Tests
+
+```bash
+gjs -m tests/grouping.js                   # tests unitaires : regroupement
+gjs -m tests/dependencies.js               # tests unitaires : dépendances et vagues
+gjs -m tests/smoke.js [--events 30]        # client contre le moteur réel (et flux d'événements)
+gjs -m tests/store.js 30                   # affiche chaque changement du store
+gjs -m tests/stats.js 10                   # stats des conteneurs actifs
+gjs -m tests/runner.js start|stop PROJET   # démarre / arrête un projet compose, avec chronologie
+tests/run-headless.sh                      # test de bout en bout dans un GNOME Shell headless isolé
+```
+
+`tests/run-headless.sh` lance un GNOME Shell sans écran, avec son propre bus D-Bus, son dconf et son
+dossier d'extensions. Une extension de test (`tests/harness@container-panel`) y pilote le vrai menu :
+actions, groupes, dépendances, désactivation puis réactivation. Le script crée des conteneurs de test
+sur le Podman local ; supprimez-les ensuite :
+
+```bash
+podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db-1
+```
 
 ## Feuille de route
 
-- [x] Squelette ESM, client socket, détection
-- [x] Store + flux `/events` avec reconnexion (backoff)
-- [x] Test de bout en bout headless
-- [x] Regroupement par pod / projet compose
-- [x] Stats CPU/RAM à l'ouverture du menu
-- [ ] Images, volumes, suppression avec confirmation
-- [ ] Traduction française (gettext)
-- [ ] Trouver un nom plus cool
+- [x] Liste en temps réel, actions, ports, shell et logs
+- [x] Stats CPU et RAM
+- [x] Regroupement compose / pod, démarrage et arrêt dans l'ordre des dépendances
+- [ ] Notification quand un conteneur s'arrête anormalement
+- [ ] Traduction française
+- [ ] Images et volumes (liste, nettoyage), suppression de conteneur avec confirmation
+- [ ] Un vrai nom
+- [ ] Publication sur extensions.gnome.org
+
+## Licence
+
+À définir. Une licence compatible GPL est nécessaire pour publier sur extensions.gnome.org.
