@@ -82,7 +82,7 @@ then `/run/podman/podman.sock`.
 ### From source
 
 ```bash
-git clone <repository-url> container-panel
+git clone https://github.com/ypothin/container-panel.git
 cd container-panel
 tools/install-dev.sh
 ```
