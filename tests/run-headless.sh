@@ -4,7 +4,7 @@
 # Creates test containers on the local Podman: cp-test, a fake compose project
 # cp-demo and a project with dependencies cp-dc. Remove them after:
 #   podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db-1 \
-#     cp-crash cp-oom cp-unh cp-term cp-vol-ctr && podman volume rm cp-vol-used cp-vol-unused
+#     cp-crash cp-oom cp-unh cp-term cp-vol-ctr cp-rm-app cp-rm-db && podman volume rm cp-vol-used cp-vol-unused
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -40,6 +40,11 @@ A=docker.io/library/alpine
 # Volumes: cp-vol-used mounted by cp-vol-ctr; cp-vol-unused removed from the menu.
 podman volume exists cp-vol-unused || podman volume create cp-vol-unused >/dev/null
 podman container exists cp-vol-ctr || podman run -d --name cp-vol-ctr -v cp-vol-used:/data $A sleep infinity >/dev/null
+# Removal: cp-rm-db is required by cp-rm-app (refused), cp-rm-app has an anonymous volume.
+podman rm -f -t 0 cp-rm-app cp-rm-db >/dev/null 2>&1 || true
+podman create --name cp-rm-db $A true >/dev/null
+podman create --name cp-rm-app --requires cp-rm-db -v /scratch $A true >/dev/null
+echo "cp-rm-app anonymous volume: $(podman inspect cp-rm-app --format '{{range .Mounts}}{{.Name}}{{end}}')"
 
 podman rm -f -t 0 cp-dc-db-1 cp-dc-mig-1 cp-dc-web-1 >/dev/null 2>&1 || true
 podman create --name cp-dc-db-1 $L --label com.docker.compose.service=db \

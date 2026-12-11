@@ -30,6 +30,11 @@ les logs en deux clics.
 - Ouvrir un shell dans le conteneur, ou suivre ses logs, dans votre terminal.
 - Ouvrir un port publié dans le navigateur.
 - Copier l'identifiant du conteneur.
+- **Supprimer** un conteneur arrêté, après confirmation. La boîte rappelle ce qui est perdu (les
+  fichiers modifiés dans le conteneur) et ce qui est gardé (l'image, les volumes nommés). Une case
+  permet de supprimer aussi ses volumes anonymes, décochée par défaut. Un conteneur en cours
+  d'exécution n'a pas cette action : il faut d'abord l'arrêter. Si un autre conteneur en dépend
+  (`--requires`), Podman refuse et le message indique lequel supprimer d'abord.
 
 **Images et volumes**
 - Deux sous-menus en bas du menu, avec le nombre et la taille totale.
@@ -175,6 +180,7 @@ ui/
   containerItem.js      ligne d'un conteneur et son sous-menu
   groupItem.js          en-tête d'un projet compose ou d'un pod
   notifier.js           notifications GNOME avec actions
+  removeDialog.js       confirmation avant suppression d'un conteneur
   resourcesMenu.js      sous-menus images et volumes
   style.js              opacités communes
 icons/                  icônes symboliques de la barre du haut
@@ -223,12 +229,12 @@ tests/run-headless.sh                      # test de bout en bout dans un GNOME 
 
 `tests/run-headless.sh` lance un GNOME Shell sans écran, avec son propre bus D-Bus, son dconf et son
 dossier d'extensions. Une extension de test (`tests/harness@container-panel`) y pilote le vrai menu :
-actions, groupes, dépendances, notifications, images et volumes, désactivation puis réactivation. Le script crée des conteneurs de test
+actions, groupes, dépendances, notifications, images et volumes, suppression, désactivation puis réactivation. Le script crée des conteneurs de test
 sur le Podman local ; supprimez-les ensuite :
 
 ```bash
 podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db-1 \
-  cp-crash cp-oom cp-unh cp-term cp-vol-ctr
+  cp-crash cp-oom cp-unh cp-term cp-vol-ctr cp-rm-app cp-rm-db
 podman volume rm cp-vol-used cp-vol-unused
 ```
 
@@ -240,7 +246,7 @@ podman volume rm cp-vol-used cp-vol-unused
 - [x] Notification quand un conteneur s'arrête anormalement ou reste unhealthy
 - [x] Traduction française (et anglais, langue source)
 - [x] Images et volumes : taille, utilisation, suppression de ce qui est inutilisé
-- [ ] Suppression de conteneur avec confirmation
+- [x] Suppression de conteneur avec confirmation
 - [ ] Un vrai nom
 - [ ] Publication sur extensions.gnome.org
 

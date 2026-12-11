@@ -65,3 +65,8 @@
 .container-panel-remove-armed:focus {
   background-color: #a51d2d;
 }
+
+/* Remove button of the confirmation dialog */
+.container-panel-destructive {
+  color: #ff7b63; /* Adwaita dark destructive: Shell dialogs are always dark */
+}

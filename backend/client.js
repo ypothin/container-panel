@@ -171,9 +171,11 @@ export class EngineClient {
             `/containers/${encodeURIComponent(id)}/${verb}`, {cancellable});
     }
 
-    remove(id, {force = false} = {}, cancellable = null) {
+    /** @param {{force?: boolean, volumes?: boolean}} [opts] volumes: anonymous ones too (rm -v) */
+    remove(id, {force = false, volumes = false} = {}, cancellable = null) {
         return this._request('DELETE',
-            `/containers/${encodeURIComponent(id)}?force=${force ? 1 : 0}`, {cancellable});
+            `/containers/${encodeURIComponent(id)}?force=${force ? 1 : 0}&v=${volumes ? 1 : 0}`,
+            {cancellable});
     }
 
     /**

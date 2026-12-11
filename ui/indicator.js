@@ -22,6 +22,7 @@ import {ContainerItem, statsSummary} from './containerItem.js';
 import {GroupItem} from './groupItem.js';
 import {Notifier} from './notifier.js';
 import {ResourcesSection} from './resourcesMenu.js';
+import {RemoveContainerDialog} from './removeDialog.js';
 import {OPACITY_SECONDARY} from './style.js';
 
 const ENGINE_NAME = {podman: 'Podman', docker: 'Docker'};
@@ -292,6 +293,10 @@ class ContainerIndicator extends PanelMenu.Button {
     // ---- actions ----------------------------------------------------------
 
     _runAction(client, item, verb) {
+        if (verb === 'remove') {
+            this._confirmRemove(client, item);
+            return;
+        }
         // The API call returns once the action is done (stop may wait for the
         // stop timeout). No manual refresh: the resulting event updates the store.
         const {id, name} = item.container;
@@ -301,6 +306,37 @@ class ContainerIndicator extends PanelMenu.Button {
         client.action(id, verb, this._cancellable)
             .catch(e => this._showError(e, name))
             .finally(() => item.clearBusy());
+    }
+
+    _confirmRemove(client, item) {
+        const container = item.container;
+        this._removeDialog?.close();
+        const dialog = new RemoveContainerDialog(container, ({volumes}) => {
+            item.setBusy('remove');
+            // Success: the "remove" event drops the row from the store.
+            client.remove(container.id, {volumes}, this._cancellable)
+                .catch(e => {
+                    item.clearBusy();
+                    this._showError(this._describeRemoveError(e), container.name);
+                });
+        });
+        dialog.connect('destroy', () => {
+            if (this._removeDialog === dialog)
+                this._removeDialog = null;
+        });
+        this._removeDialog = dialog;
+        dialog.open();
+    }
+
+    /** Podman names dependants by id only; give their names instead. */
+    _describeRemoveError(e) {
+        const m = /has dependent containers which must be removed before it: ([0-9a-f,\s]+)/.exec(e.message ?? '');
+        if (!m)
+            return e;
+        const all = this._store.engines.flatMap(en => en.containers);
+        const names = m[1].split(/[,\s]+/).filter(Boolean)
+            .map(id => all.find(c => c.id === id)?.name ?? id.slice(0, 12));
+        return new Error(_('Needed by %s: remove it first.').format(names.join(', ')));
     }
 
     /**
@@ -408,6 +444,7 @@ class ContainerIndicator extends PanelMenu.Button {
     // ---- cleanup ----------------------------------------------------------
 
     destroy() {
+        this._removeDialog?.destroy(); // not part of the menu
         this._cancellable.cancel();
         this._settings.disconnectObject(this);
         this._stats.disconnectObject(this);

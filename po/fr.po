@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: container-panel 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:36+0100\n"
+"POT-Creation-Date: 2026-12-11 11:55+0100\n"
 "PO-Revision-Date: 2026-12-11 11:25+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -150,11 +150,11 @@ msgstr "Créé, jamais démarré"
 msgid "Stopped"
 msgstr "Arrêté"
 
-#: ui/containerItem.js:37 ui/containerItem.js:44 ui/groupItem.js:112
+#: ui/containerItem.js:37 ui/containerItem.js:45 ui/groupItem.js:112
 msgid "starting…"
 msgstr "démarrage…"
 
-#: ui/containerItem.js:38 ui/containerItem.js:43 ui/groupItem.js:112
+#: ui/containerItem.js:38 ui/containerItem.js:44 ui/groupItem.js:112
 msgid "stopping…"
 msgstr "arrêt…"
 
@@ -174,79 +174,87 @@ msgstr "reprise…"
 msgid "killing…"
 msgstr "arrêt forcé…"
 
-#: ui/containerItem.js:45
+#: ui/containerItem.js:43 ui/resourcesMenu.js:115
+msgid "removing…"
+msgstr "suppression…"
+
+#: ui/containerItem.js:46
 #, javascript-format
 msgid "waiting for %s…"
 msgstr "attend %s…"
 
-#: ui/containerItem.js:71
+#: ui/containerItem.js:72
 msgid "healthy"
 msgstr "en bonne santé"
 
-#: ui/containerItem.js:73
+#: ui/containerItem.js:74
 msgid "unhealthy"
 msgstr "en mauvaise santé"
 
-#: ui/containerItem.js:75
+#: ui/containerItem.js:76
 msgid "starting"
 msgstr "en démarrage"
 
-#: ui/containerItem.js:87
+#: ui/containerItem.js:88
 #, javascript-format
 msgid "CPU %s · RAM %s · %s"
 msgstr "CPU %s · RAM %s · %s"
 
-#: ui/containerItem.js:89
+#: ui/containerItem.js:90
 #, javascript-format
 msgid "%d process"
 msgid_plural "%d processes"
 msgstr[0] "%d processus"
 msgstr[1] "%d processus"
 
-#: ui/containerItem.js:90
+#: ui/containerItem.js:91
 #, javascript-format
 msgid "Network ↓ %s ↑ %s"
 msgstr "Réseau ↓ %s ↑ %s"
 
-#: ui/containerItem.js:94
+#: ui/containerItem.js:95
 #, javascript-format
 msgid "Health: %s"
 msgstr "Santé : %s"
 
-#: ui/containerItem.js:96
+#: ui/containerItem.js:97
 #, javascript-format
 msgid "Compose: %s"
 msgstr "Compose : %s"
 
-#: ui/containerItem.js:236
+#: ui/containerItem.js:237
 msgid "Open shell"
 msgstr "Ouvrir un shell"
 
-#: ui/containerItem.js:240 ui/containerItem.js:245
+#: ui/containerItem.js:241 ui/containerItem.js:246
 msgid "Stop"
 msgstr "Arrêter"
 
-#: ui/containerItem.js:241 ui/notifier.js:34
+#: ui/containerItem.js:242 ui/notifier.js:34
 msgid "Restart"
 msgstr "Redémarrer"
 
-#: ui/containerItem.js:242
+#: ui/containerItem.js:243
 msgid "Pause"
 msgstr "Mettre en pause"
 
-#: ui/containerItem.js:244
+#: ui/containerItem.js:245
 msgid "Resume"
 msgstr "Reprendre"
 
-#: ui/containerItem.js:247
+#: ui/containerItem.js:248
 msgid "Start"
 msgstr "Démarrer"
 
 #: ui/containerItem.js:250
+msgid "Remove…"
+msgstr "Supprimer…"
+
+#: ui/containerItem.js:253
 msgid "Follow logs"
 msgstr "Suivre les logs"
 
-#: ui/containerItem.js:252
+#: ui/containerItem.js:255
 msgid "Copy ID"
 msgstr "Copier l’ID"
 
@@ -268,66 +276,71 @@ msgstr "Pod %s, %d sur %d en cours d’exécution"
 msgid "Compose project %s, %d of %d running"
 msgstr "Projet compose %s, %d sur %d en cours d’exécution"
 
-#: ui/indicator.js:70
+#: ui/indicator.js:71
 msgid "Preferences"
 msgstr "Préférences"
 
-#: ui/indicator.js:176
+#: ui/indicator.js:177
 #, javascript-format
 msgid "Disconnected, reconnecting… (%s)"
 msgstr "Déconnecté, reconnexion… (%s)"
 
-#: ui/indicator.js:177
+#: ui/indicator.js:178
 #, javascript-format
 msgid "Error: %s"
 msgstr "Erreur : %s"
 
-#: ui/indicator.js:179
+#: ui/indicator.js:180
 msgid "Loading…"
 msgstr "Chargement…"
 
-#: ui/indicator.js:181
+#: ui/indicator.js:182
 msgid "No running containers"
 msgstr "Aucun conteneur en cours d’exécution"
 
-#: ui/indicator.js:181
+#: ui/indicator.js:182
 msgid "No containers"
 msgstr "Aucun conteneur"
 
-#: ui/indicator.js:281
+#: ui/indicator.js:282
 msgid "No container engine reachable"
 msgstr "Aucun moteur de conteneurs joignable"
 
-#: ui/indicator.js:284
+#: ui/indicator.js:285
 msgid "Enable Podman socket"
 msgstr "Activer le socket Podman"
 
-#: ui/indicator.js:356
+#: ui/indicator.js:339
+#, javascript-format
+msgid "Needed by %s: remove it first."
+msgstr "Requis par %s : supprimez-le d’abord."
+
+#: ui/indicator.js:392
 #, javascript-format
 msgid "not started, %s failed"
 msgstr "non démarré, échec de %s"
 
-#: ui/indicator.js:358
+#: ui/indicator.js:394
 #, javascript-format
 msgid "not started, %s stayed unhealthy"
 msgstr "non démarré, %s est resté en mauvaise santé"
 
-#: ui/indicator.js:360
+#: ui/indicator.js:396
 #, javascript-format
 msgid "not started, %s exited with code %d"
 msgstr "non démarré, %s s’est terminé avec le code %d"
 
-#: ui/indicator.js:362
+#: ui/indicator.js:398
 #, javascript-format
 msgid "not started, %s stopped"
 msgstr "non démarré, %s s’est arrêté"
 
-#: ui/indicator.js:364
+#: ui/indicator.js:400
 #, javascript-format
 msgid "not started, timed out waiting for %s"
 msgstr "non démarré, délai dépassé en attendant %s"
 
-#: ui/indicator.js:383
+#: ui/indicator.js:419
 msgid "The container engine is no longer reachable."
 msgstr "Le moteur de conteneurs n’est plus joignable."
 
@@ -365,6 +378,39 @@ msgstr "%s s’est arrêté de façon inattendue"
 #, javascript-format
 msgid "It exited with code %d."
 msgstr "Il s’est terminé avec le code %d."
+
+#: ui/removeDialog.js:26
+msgid "Files changed inside the container are lost. Its image is kept."
+msgstr ""
+"Les fichiers modifiés dans le conteneur seront perdus. Son image est "
+"conservée."
+
+#: ui/removeDialog.js:28
+#, javascript-format
+msgid "Its named volume is kept."
+msgid_plural "Its %d named volumes are kept."
+msgstr[0] "Son volume nommé est conservé."
+msgstr[1] "Ses %d volumes nommés sont conservés."
+
+#: ui/removeDialog.js:32
+#, javascript-format
+msgid "Remove %s?"
+msgstr "Supprimer %s ?"
+
+#: ui/removeDialog.js:37
+#, javascript-format
+msgid "Also remove its anonymous volume"
+msgid_plural "Also remove its %d anonymous volumes"
+msgstr[0] "Supprimer aussi son volume anonyme"
+msgstr[1] "Supprimer aussi ses %d volumes anonymes"
+
+#: ui/removeDialog.js:43 ui/resourcesMenu.js:96
+msgid "Remove"
+msgstr "Supprimer"
+
+#: ui/removeDialog.js:50
+msgid "Cancel"
+msgstr "Annuler"
 
 #: ui/resourcesMenu.js:28
 msgctxt "image"
@@ -407,14 +453,6 @@ msgstr "Supprimer ?"
 #: ui/resourcesMenu.js:87
 msgid "Confirm removal"
 msgstr "Confirmer la suppression"
-
-#: ui/resourcesMenu.js:96
-msgid "Remove"
-msgstr "Supprimer"
-
-#: ui/resourcesMenu.js:115
-msgid "removing…"
-msgstr "suppression…"
 
 #: ui/resourcesMenu.js:157
 msgid "Images"

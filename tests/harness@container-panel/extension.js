@@ -106,6 +106,20 @@ function resourceRow(title) {
     return null;
 }
 
+function logDialog(tag) {
+    const d = indicator()._removeDialog;
+    const content = d.contentLayout.get_children();
+    const msg = content[0];
+    const buttons = d.dialogLayout.buttonLayout.get_children().map(b => b.label);
+    log(`${tag}: title="${msg.title}" description="${msg.description.replace(/\n/g, ' / ')}" ` +
+        `checkbox=${content[1] ? `"${content[1].getLabelActor().text}"` : 'none'} buttons=[${buttons}] ` +
+        `focus=${global.stage.key_focus?.label ?? global.stage.key_focus}`);
+}
+
+function clickDialogButton(i) {
+    indicator()._removeDialog.dialogLayout.buttonLayout.get_children()[i].emit('clicked', 1);
+}
+
 function dumpNotifications(tag) {
     const sources = Main.messageTray.getSources().filter(s => s.title === 'Container Panel');
     const notifications = sources.flatMap(s => s.notifications);
@@ -238,6 +252,33 @@ export default class Harness extends Extension {
                 dump('images');
             }],
             [68, () => indicator().menu.close()],
+            [69, () => {
+                const item = findContainer('cp-rm-db');
+                item._handlers.onAction(item, 'remove');
+                logDialog('remove-db');
+            }],
+            [70, () => clickDialogButton(1)], // Remove: refused, cp-rm-app needs it
+            [71, () => {
+                log(`cp-rm-db still listed: ${findContainer('cp-rm-db') !== null}, dialog closed: ${!indicator()._removeDialog}`);
+                const item = findContainer('cp-rm-app');
+                item._handlers.onAction(item, 'remove');
+                logDialog('remove-app');
+            }],
+            [72, () => clickDialogButton(0)], // Cancel
+            [73, () => {
+                log(`after cancel: cp-rm-app still listed=${findContainer('cp-rm-app') !== null}`);
+                const item = findContainer('cp-rm-app');
+                item._handlers.onAction(item, 'remove');
+                indicator()._removeDialog._volumesBox.checked = true;
+            }],
+            [74, () => clickDialogButton(1)],
+            [76, () => {
+                log(`cp-rm-app removed: ${findContainer('cp-rm-app') === null}`);
+                const item = findContainer('cp-rm-db');
+                item._handlers.onAction(item, 'remove');
+            }],
+            [77, () => clickDialogButton(1)],
+            [79, () => log(`cp-rm-db removed: ${findContainer('cp-rm-db') === null}`)],
             [84, () => dumpNotifications('notifications')], // unhealthy needs 20 s
             [85, () => log('DONE')],
         ];

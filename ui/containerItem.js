@@ -40,6 +40,7 @@ const BUSY_TEXT = {
     pause: () => _('pausing…'),
     unpause: () => _('resuming…'),
     kill: () => _('killing…'),
+    remove: () => _('removing…'),
     stopping: () => _('stopping…'),
     starting: () => _('starting…'),
     waiting: dependency => _('waiting for %s…').format(dependency),
@@ -245,6 +246,8 @@ class ContainerItem extends PopupMenu.PopupSubMenuMenuItem {
             act('stop', _('Stop'), 'media-playback-stop-symbolic');
         } else {
             act('start', _('Start'), 'media-playback-start-symbolic');
+            // Only stopped containers: nothing is ever force-removed.
+            act('remove', _('Remove…'), 'user-trash-symbolic');
         }
 
         sub.addAction(_('Follow logs'), () => this._handlers.onTerminal(this.container,
