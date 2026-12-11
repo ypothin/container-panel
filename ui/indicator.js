@@ -21,6 +21,7 @@ import {startGroup, stopGroup} from '../model/groupRunner.js';
 import {ContainerItem, statsSummary} from './containerItem.js';
 import {GroupItem} from './groupItem.js';
 import {Notifier} from './notifier.js';
+import {ResourcesSection} from './resourcesMenu.js';
 import {OPACITY_SECONDARY} from './style.js';
 
 const ENGINE_NAME = {podman: 'Podman', docker: 'Docker'};
@@ -65,6 +66,7 @@ class ContainerIndicator extends PanelMenu.Button {
         this._buildEmptyState();
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this._resourcesPlace = this.menu.numMenuItems; // the section goes here once the store exists
         this.menu.addAction(_('Preferences'), () => this._extension.openPreferences(),
             'preferences-system-symbolic');
 
@@ -74,6 +76,12 @@ class ContainerIndicator extends PanelMenu.Button {
             'changed', () => this._sync(),
             'alert', (_store, alert) => this._onAlert(alert),
             this);
+        this._resources = new ResourcesSection({
+            store: this._store,
+            cancellable: this._cancellable,
+            onError: (e, context) => this._showError(e, context),
+        });
+        this.menu.addMenuItem(this._resources, this._resourcesPlace);
         this._notifier = new Notifier({
             iconFile: extension.dir.resolve_relative_path('icons/container-panel-cargo-vertical-symbolic.svg'),
             onLogs: alert => this._withClient(alert, client =>
@@ -95,6 +103,7 @@ class ContainerIndicator extends PanelMenu.Button {
         this.menu.connectObject('open-state-changed', (_menu, open) => {
             if (open) {
                 this._store.refresh();
+                this._resources.reload();
                 this._stats.start(() => this._statsTargets());
             } else {
                 this._stats.stop();
@@ -405,6 +414,7 @@ class ContainerIndicator extends PanelMenu.Button {
         this._stats.destroy();
         this._notifier.destroy();
         this._notifier = null;
+        this._resources = null; // destroyed with the menu
         this._stats = null;
         this._store.disconnectObject(this);
         this._store.destroy();

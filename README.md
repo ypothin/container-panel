@@ -31,6 +31,14 @@ les logs en deux clics.
 - Ouvrir un port publié dans le navigateur.
 - Copier l'identifiant du conteneur.
 
+**Images et volumes**
+- Deux sous-menus en bas du menu, avec le nombre et la taille totale.
+- Chaque image ou volume affiche sa taille et les conteneurs qui l'utilisent, même arrêtés.
+- Ce qui n'est utilisé par aucun conteneur peut être supprimé : un premier clic sur la corbeille
+  affiche « Supprimer ? », un second clic dans les 4 secondes confirme. Rien n'est jamais forcé : une
+  image ou un volume encore utilisé n'a pas de bouton, et le moteur refuserait de toute façon.
+- Supprimer une image taguée retire ce tag. L'image elle-même disparaît quand c'était son dernier tag.
+
 **Notifications**
 - Un conteneur **s'arrête anormalement** : plantage (code de sortie autre que 0 ou qu'un signal d'arrêt),
   ou tué par manque de mémoire. La notification propose **Show logs** et **Restart**.
@@ -111,6 +119,7 @@ Ouvrez-les depuis le menu (**Preferences**) ou avec `gnome-extensions prefs cont
 - L'extension ne parle qu'au **socket local** du moteur : aucun accès réseau, aucune donnée envoyée ailleurs.
 - **Au repos, rien n'est interrogé en boucle.** Les changements arrivent par le flux d'événements du moteur, et la liste n'est relue que lorsqu'un événement la modifie.
 - Les stats ne sont demandées que pendant que le menu est ouvert, une fois toutes les 2 s.
+- Les images et volumes sont relus à chaque ouverture du menu (quatre requêtes par moteur), pas en continu.
 - Si le moteur s'arrête, l'extension se reconnecte toute seule. Elle réessaie après 1 s, puis attend un peu plus à chaque échec, jusqu'à 30 s au maximum. Elle réessaie aussi immédiatement à chaque ouverture du menu.
 
 ## Dépannage
@@ -160,11 +169,13 @@ model/
   dependencies.js       lecture des dépendances, vagues de démarrage
   groupRunner.js        tout démarrer / tout arrêter dans l'ordre des dépendances
   alerts.js             ce qui mérite une notification (plantage, mémoire, unhealthy)
+  resources.js          lignes des sous-menus images et volumes
 ui/
   indicator.js          bouton de la barre du haut et menu
   containerItem.js      ligne d'un conteneur et son sous-menu
   groupItem.js          en-tête d'un projet compose ou d'un pod
   notifier.js           notifications GNOME avec actions
+  resourcesMenu.js      sous-menus images et volumes
   style.js              opacités communes
 icons/                  icônes symboliques de la barre du haut
 schemas/                schéma GSettings
@@ -202,6 +213,7 @@ Pour ajouter une langue :
 gjs -m tests/grouping.js                   # tests unitaires : regroupement
 gjs -m tests/dependencies.js               # tests unitaires : dépendances et vagues
 gjs -m tests/alerts.js                     # tests unitaires : détection des notifications
+gjs -m tests/resources.js                  # tests unitaires : images et volumes
 gjs -m tests/smoke.js [--events 30]        # client contre le moteur réel (et flux d'événements)
 gjs -m tests/store.js 30                   # affiche chaque changement du store
 gjs -m tests/stats.js 10                   # stats des conteneurs actifs
@@ -211,12 +223,13 @@ tests/run-headless.sh                      # test de bout en bout dans un GNOME 
 
 `tests/run-headless.sh` lance un GNOME Shell sans écran, avec son propre bus D-Bus, son dconf et son
 dossier d'extensions. Une extension de test (`tests/harness@container-panel`) y pilote le vrai menu :
-actions, groupes, dépendances, notifications, désactivation puis réactivation. Le script crée des conteneurs de test
+actions, groupes, dépendances, notifications, images et volumes, désactivation puis réactivation. Le script crée des conteneurs de test
 sur le Podman local ; supprimez-les ensuite :
 
 ```bash
 podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db-1 \
-  cp-crash cp-oom cp-unh cp-term
+  cp-crash cp-oom cp-unh cp-term cp-vol-ctr
+podman volume rm cp-vol-used cp-vol-unused
 ```
 
 ## Feuille de route
@@ -226,7 +239,8 @@ podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db
 - [x] Regroupement compose / pod, démarrage et arrêt dans l'ordre des dépendances
 - [x] Notification quand un conteneur s'arrête anormalement ou reste unhealthy
 - [x] Traduction française (et anglais, langue source)
-- [ ] Images et volumes (liste, nettoyage), suppression de conteneur avec confirmation
+- [x] Images et volumes : taille, utilisation, suppression de ce qui est inutilisé
+- [ ] Suppression de conteneur avec confirmation
 - [ ] Un vrai nom
 - [ ] Publication sur extensions.gnome.org
 

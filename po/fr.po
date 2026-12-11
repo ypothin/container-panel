@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: container-panel 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:25+0100\n"
+"POT-Creation-Date: 2026-12-11 11:36+0100\n"
 "PO-Revision-Date: 2026-12-11 11:25+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -94,7 +94,9 @@ msgstr "Arrêt inattendu d’un conteneur"
 msgid ""
 "Crash (exit code other than 0) or out of memory. Stops you ask for are not "
 "reported."
-msgstr "Plantage (code de sortie différent de 0) ou manque de mémoire. Les arrêts que vous demandez ne sont pas signalés."
+msgstr ""
+"Plantage (code de sortie différent de 0) ou manque de mémoire. Les arrêts "
+"que vous demandez ne sont pas signalés."
 
 #: prefs.js:73
 msgid "Container became unhealthy"
@@ -112,7 +114,9 @@ msgstr "Terminal"
 msgid ""
 "Used for \"Open shell\" and \"Follow logs\". Called as: <terminal> -- "
 "<command>"
-msgstr "Utilisé pour « Ouvrir un shell » et « Suivre les logs ». Appelé ainsi : <terminal> -- <commande>"
+msgstr ""
+"Utilisé pour « Ouvrir un shell » et « Suivre les logs ». Appelé ainsi : "
+"<terminal> -- <commande>"
 
 #: prefs.js:86
 msgid "Terminal command"
@@ -264,66 +268,66 @@ msgstr "Pod %s, %d sur %d en cours d’exécution"
 msgid "Compose project %s, %d of %d running"
 msgstr "Projet compose %s, %d sur %d en cours d’exécution"
 
-#: ui/indicator.js:68
+#: ui/indicator.js:70
 msgid "Preferences"
 msgstr "Préférences"
 
-#: ui/indicator.js:167
+#: ui/indicator.js:176
 #, javascript-format
 msgid "Disconnected, reconnecting… (%s)"
 msgstr "Déconnecté, reconnexion… (%s)"
 
-#: ui/indicator.js:168
+#: ui/indicator.js:177
 #, javascript-format
 msgid "Error: %s"
 msgstr "Erreur : %s"
 
-#: ui/indicator.js:170
+#: ui/indicator.js:179
 msgid "Loading…"
 msgstr "Chargement…"
 
-#: ui/indicator.js:172
+#: ui/indicator.js:181
 msgid "No running containers"
 msgstr "Aucun conteneur en cours d’exécution"
 
-#: ui/indicator.js:172
+#: ui/indicator.js:181
 msgid "No containers"
 msgstr "Aucun conteneur"
 
-#: ui/indicator.js:272
+#: ui/indicator.js:281
 msgid "No container engine reachable"
 msgstr "Aucun moteur de conteneurs joignable"
 
-#: ui/indicator.js:275
+#: ui/indicator.js:284
 msgid "Enable Podman socket"
 msgstr "Activer le socket Podman"
 
-#: ui/indicator.js:347
+#: ui/indicator.js:356
 #, javascript-format
 msgid "not started, %s failed"
 msgstr "non démarré, échec de %s"
 
-#: ui/indicator.js:349
+#: ui/indicator.js:358
 #, javascript-format
 msgid "not started, %s stayed unhealthy"
 msgstr "non démarré, %s est resté en mauvaise santé"
 
-#: ui/indicator.js:351
+#: ui/indicator.js:360
 #, javascript-format
 msgid "not started, %s exited with code %d"
 msgstr "non démarré, %s s’est terminé avec le code %d"
 
-#: ui/indicator.js:353
+#: ui/indicator.js:362
 #, javascript-format
 msgid "not started, %s stopped"
 msgstr "non démarré, %s s’est arrêté"
 
-#: ui/indicator.js:355
+#: ui/indicator.js:364
 #, javascript-format
 msgid "not started, timed out waiting for %s"
 msgstr "non démarré, délai dépassé en attendant %s"
 
-#: ui/indicator.js:374
+#: ui/indicator.js:383
 msgid "The container engine is no longer reachable."
 msgstr "Le moteur de conteneurs n’est plus joignable."
 
@@ -339,7 +343,9 @@ msgstr "%s a manqué de mémoire"
 #: ui/notifier.js:43
 msgid ""
 "It was killed by the out-of-memory killer. Its memory limit may be too low."
-msgstr "Il a été arrêté faute de mémoire. Sa limite de mémoire est peut-être trop basse."
+msgstr ""
+"Il a été arrêté faute de mémoire. Sa limite de mémoire est peut-être trop "
+"basse."
 
 #: ui/notifier.js:48
 #, javascript-format
@@ -357,6 +363,80 @@ msgstr "%s s’est arrêté de façon inattendue"
 
 #: ui/notifier.js:55
 #, javascript-format
-
 msgid "It exited with code %d."
 msgstr "Il s’est terminé avec le code %d."
+
+#: ui/resourcesMenu.js:28
+msgctxt "image"
+msgid "unused"
+msgstr "inutilisée"
+
+#: ui/resourcesMenu.js:30
+#, javascript-format
+msgctxt "image"
+msgid "used by %s and %d more"
+msgstr "utilisée par %s et %d autres"
+
+#: ui/resourcesMenu.js:31
+#, javascript-format
+msgctxt "image"
+msgid "used by %s"
+msgstr "utilisée par %s"
+
+#: ui/resourcesMenu.js:34
+msgctxt "volume"
+msgid "unused"
+msgstr "inutilisé"
+
+#: ui/resourcesMenu.js:36
+#, javascript-format
+msgctxt "volume"
+msgid "used by %s and %d more"
+msgstr "utilisé par %s et %d autres"
+
+#: ui/resourcesMenu.js:37
+#, javascript-format
+msgctxt "volume"
+msgid "used by %s"
+msgstr "utilisé par %s"
+
+#: ui/resourcesMenu.js:85
+msgid "Remove?"
+msgstr "Supprimer ?"
+
+#: ui/resourcesMenu.js:87
+msgid "Confirm removal"
+msgstr "Confirmer la suppression"
+
+#: ui/resourcesMenu.js:96
+msgid "Remove"
+msgstr "Supprimer"
+
+#: ui/resourcesMenu.js:115
+msgid "removing…"
+msgstr "suppression…"
+
+#: ui/resourcesMenu.js:157
+msgid "Images"
+msgstr "Images"
+
+#: ui/resourcesMenu.js:158
+msgid "Volumes"
+msgstr "Volumes"
+
+#: ui/resourcesMenu.js:190
+msgid "Images and volumes"
+msgstr "Images et volumes"
+
+#: ui/resourcesMenu.js:212
+msgid "No images"
+msgstr "Aucune image"
+
+#: ui/resourcesMenu.js:219
+msgctxt "volume"
+msgid "anonymous"
+msgstr "anonyme"
+
+#: ui/resourcesMenu.js:228
+msgid "No volumes"
+msgstr "Aucun volume"

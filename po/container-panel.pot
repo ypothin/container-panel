@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: container-panel 0.1.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:25+0100\n"
+"POT-Creation-Date: 2026-12-11 11:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -264,66 +264,66 @@ msgstr ""
 msgid "Compose project %s, %d of %d running"
 msgstr ""
 
-#: ui/indicator.js:68
+#: ui/indicator.js:70
 msgid "Preferences"
 msgstr ""
 
-#: ui/indicator.js:167
+#: ui/indicator.js:176
 #, javascript-format
 msgid "Disconnected, reconnecting… (%s)"
 msgstr ""
 
-#: ui/indicator.js:168
+#: ui/indicator.js:177
 #, javascript-format
 msgid "Error: %s"
 msgstr ""
 
-#: ui/indicator.js:170
+#: ui/indicator.js:179
 msgid "Loading…"
 msgstr ""
 
-#: ui/indicator.js:172
+#: ui/indicator.js:181
 msgid "No running containers"
 msgstr ""
 
-#: ui/indicator.js:172
+#: ui/indicator.js:181
 msgid "No containers"
 msgstr ""
 
-#: ui/indicator.js:272
+#: ui/indicator.js:281
 msgid "No container engine reachable"
 msgstr ""
 
-#: ui/indicator.js:275
+#: ui/indicator.js:284
 msgid "Enable Podman socket"
 msgstr ""
 
-#: ui/indicator.js:347
+#: ui/indicator.js:356
 #, javascript-format
 msgid "not started, %s failed"
 msgstr ""
 
-#: ui/indicator.js:349
+#: ui/indicator.js:358
 #, javascript-format
 msgid "not started, %s stayed unhealthy"
 msgstr ""
 
-#: ui/indicator.js:351
+#: ui/indicator.js:360
 #, javascript-format
 msgid "not started, %s exited with code %d"
 msgstr ""
 
-#: ui/indicator.js:353
+#: ui/indicator.js:362
 #, javascript-format
 msgid "not started, %s stopped"
 msgstr ""
 
-#: ui/indicator.js:355
+#: ui/indicator.js:364
 #, javascript-format
 msgid "not started, timed out waiting for %s"
 msgstr ""
 
-#: ui/indicator.js:374
+#: ui/indicator.js:383
 msgid "The container engine is no longer reachable."
 msgstr ""
 
@@ -358,4 +358,79 @@ msgstr ""
 #: ui/notifier.js:55
 #, javascript-format
 msgid "It exited with code %d."
+msgstr ""
+
+#: ui/resourcesMenu.js:28
+msgctxt "image"
+msgid "unused"
+msgstr ""
+
+#: ui/resourcesMenu.js:30
+#, javascript-format
+msgctxt "image"
+msgid "used by %s and %d more"
+msgstr ""
+
+#: ui/resourcesMenu.js:31
+#, javascript-format
+msgctxt "image"
+msgid "used by %s"
+msgstr ""
+
+#: ui/resourcesMenu.js:34
+msgctxt "volume"
+msgid "unused"
+msgstr ""
+
+#: ui/resourcesMenu.js:36
+#, javascript-format
+msgctxt "volume"
+msgid "used by %s and %d more"
+msgstr ""
+
+#: ui/resourcesMenu.js:37
+#, javascript-format
+msgctxt "volume"
+msgid "used by %s"
+msgstr ""
+
+#: ui/resourcesMenu.js:85
+msgid "Remove?"
+msgstr ""
+
+#: ui/resourcesMenu.js:87
+msgid "Confirm removal"
+msgstr ""
+
+#: ui/resourcesMenu.js:96
+msgid "Remove"
+msgstr ""
+
+#: ui/resourcesMenu.js:115
+msgid "removing…"
+msgstr ""
+
+#: ui/resourcesMenu.js:157
+msgid "Images"
+msgstr ""
+
+#: ui/resourcesMenu.js:158
+msgid "Volumes"
+msgstr ""
+
+#: ui/resourcesMenu.js:190
+msgid "Images and volumes"
+msgstr ""
+
+#: ui/resourcesMenu.js:212
+msgid "No images"
+msgstr ""
+
+#: ui/resourcesMenu.js:219
+msgctxt "volume"
+msgid "anonymous"
+msgstr ""
+
+#: ui/resourcesMenu.js:228
+msgid "No volumes"
 msgstr ""

@@ -35,6 +35,12 @@ function describe(menu, depth = 0) {
         let text = it.label?.text?.replace(/\n/g, ' | ') ?? `<${it.constructor.name}>`;
         if (it._countLabel)
             text = `[group ${it.group?.kind}] ${text} ${it._countLabel.text}`;
+        if (it._summary)
+            text += ` (${it._summary.text})`;
+        if (it._detail)
+            text += ` — ${it._detail.text}`;
+        if (it._button)
+            text += ` [button: ${it._button.label ?? 'trash'}]`;
         const stats = it._statsLabel?.visible ? ` {${it._statsLabel.text}}` : '';
         const icon = it.dotState ?? it.icon?.icon_name;
         out.push(`${'  '.repeat(depth)}- ${text}${icon ? ` [${icon}]` : ''}${stats}`);
@@ -85,6 +91,19 @@ function startByName(...names) {
         for (const c of engine.containers.filter(x => names.includes(x.name)))
             engine.client.action(c.id, 'start').catch(e => log(`start ${c.name}: ${e.message}`));
     }
+}
+
+function resourceMenus() {
+    return items(indicator()._resources);
+}
+
+function resourceRow(title) {
+    for (const sub of resourceMenus()) {
+        const row = items(sub.menu).find(it => it.label?.text === title);
+        if (row)
+            return row;
+    }
+    return null;
 }
 
 function dumpNotifications(tag) {
@@ -198,6 +217,27 @@ export default class Harness extends Extension {
                 const item = findContainer('cp-term');
                 item._handlers.onAction(item, 'stop'); // exits 1 on SIGTERM
             }],
+            [62, () => indicator().menu.open()], // loads images and volumes
+            [63, () => {
+                resourceMenus().forEach(sub => sub.setSubmenuShown(true));
+                dump('resources');
+            }],
+            [64, () => {
+                const row = resourceRow('cp-vol-unused');
+                row._button.emit('clicked', 1);
+                log(`after 1st click: button="${row._button.label}" volume still listed=${resourceRow('cp-vol-unused') !== null}`);
+            }],
+            [65, () => resourceRow('cp-vol-unused')._button.emit('clicked', 1)],
+            [66, () => {
+                log(`cp-vol-unused removed: ${resourceRow('cp-vol-unused') === null}`);
+                log(`cp-vol-used has a remove button: ${Boolean(resourceRow('cp-vol-used')?._button)}`);
+                dump('resources-after-remove');
+            }],
+            [67, () => {
+                resourceMenus()[0].setSubmenuShown(true); // one submenu open at a time
+                dump('images');
+            }],
+            [68, () => indicator().menu.close()],
             [84, () => dumpNotifications('notifications')], // unhealthy needs 20 s
             [85, () => log('DONE')],
         ];

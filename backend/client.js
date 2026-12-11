@@ -123,6 +123,37 @@ export class EngineClient {
         return info.Dependencies ?? [];
     }
 
+    listImages(cancellable = null) {
+        return this._request('GET', '/images/json', {cancellable});
+    }
+
+    async listVolumes(cancellable = null) {
+        const answer = await this._request('GET', '/volumes', {cancellable});
+        return answer?.Volumes ?? [];
+    }
+
+    /**
+     * Volume sizes and reference counts from /system/df. Recent APIs answer
+     * {VolumeUsage: {Items: [...]}}, older ones {Volumes: [...]}.
+     * @returns {Promise<Map<string, {size: number|null, refCount: number|null}>>}
+     */
+    async volumeUsage(cancellable = null) {
+        const df = await this._request('GET', '/system/df', {cancellable});
+        const items = df?.VolumeUsage?.Items ?? df?.Volumes ?? [];
+        return new Map(items.map(v => [v.Name, {
+            size: v.UsageData?.Size >= 0 ? v.UsageData.Size : null,
+            refCount: v.UsageData?.RefCount >= 0 ? v.UsageData.RefCount : null,
+        }]));
+    }
+
+    removeImage(id, cancellable = null) {
+        return this._request('DELETE', `/images/${encodeURIComponent(id)}`, {cancellable});
+    }
+
+    removeVolume(name, cancellable = null) {
+        return this._request('DELETE', `/volumes/${encodeURIComponent(name)}`, {cancellable});
+    }
+
     inspect(id, cancellable = null) {
         return this._request('GET', `/containers/${encodeURIComponent(id)}/json`, {cancellable});
     }
@@ -223,6 +254,8 @@ export function summarize(c, extra = {}) {
         shortId: c.Id.slice(0, 12),
         name: (c.Names?.[0] ?? c.Id.slice(0, 12)).replace(/^\//, ''),
         image: c.Image,
+        imageId: c.ImageID ?? null,
+        volumes: (c.Mounts ?? []).filter(m => m.Type === 'volume' && m.Name).map(m => m.Name),
         state: c.State,          // running | exited | paused | created | ...
         status: c.Status,        // human text: "Up 3 hours (healthy)"
         // Podman: Health.Status field. Docker: "(healthy)" in the Status text.

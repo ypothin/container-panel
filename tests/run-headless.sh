@@ -4,7 +4,7 @@
 # Creates test containers on the local Podman: cp-test, a fake compose project
 # cp-demo and a project with dependencies cp-dc. Remove them after:
 #   podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db-1 \
-#     cp-crash cp-oom cp-unh cp-term
+#     cp-crash cp-oom cp-unh cp-term cp-vol-ctr && podman volume rm cp-vol-used cp-vol-unused
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -37,6 +37,10 @@ podman run -d --name cp-term --stop-timeout 5 $A sh -c 'trap "exit 1" TERM; slee
 # the db healthcheck delay is real): db <- mig (must exit 0) <- web.
 L="--stop-timeout 1 --label com.docker.compose.project=cp-dc"
 A=docker.io/library/alpine
+# Volumes: cp-vol-used mounted by cp-vol-ctr; cp-vol-unused removed from the menu.
+podman volume exists cp-vol-unused || podman volume create cp-vol-unused >/dev/null
+podman container exists cp-vol-ctr || podman run -d --name cp-vol-ctr -v cp-vol-used:/data $A sleep infinity >/dev/null
+
 podman rm -f -t 0 cp-dc-db-1 cp-dc-mig-1 cp-dc-web-1 >/dev/null 2>&1 || true
 podman create --name cp-dc-db-1 $L --label com.docker.compose.service=db \
   --health-cmd 'test -f /tmp/ready' --health-interval 1s $A \

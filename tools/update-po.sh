@@ -4,7 +4,7 @@
 # (empty or "fuzzy") entries.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-xgettext --from-code=UTF-8 --language=JavaScript --keyword=_ --keyword=ngettext:1,2 \
+xgettext --from-code=UTF-8 --language=JavaScript --keyword=_ --keyword=ngettext:1,2 --keyword=pgettext:1c,2 \
   --add-comments=Translators --package-name=container-panel \
   --package-version="$(sed -n 's/.*"version-name": *"\([^"]*\)".*/\1/p' metadata.json)" \
   --msgid-bugs-address='' --output=po/container-panel.pot \

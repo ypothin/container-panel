@@ -52,3 +52,16 @@
 .container-panel-dot-pending { color: #e5a50a; }
 .container-panel-dot-warning { color: #e66100; }
 .container-panel-dot-idle    { color: #9a9996; }
+
+/* Images and volumes */
+.container-panel-remove-armed {
+  padding: 4px 10px;
+  color: white;
+  background-color: #c01c28;
+  font-weight: bold;
+}
+
+.container-panel-remove-armed:hover,
+.container-panel-remove-armed:focus {
+  background-color: #a51d2d;
+}
