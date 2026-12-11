@@ -1,0 +1,362 @@
+# French translations for container-panel package
+# Traductions françaises du paquet container-panel.
+# Copyright (C) 2026 THE container-panel'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the container-panel package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: container-panel 0.1.0\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 11:25+0100\n"
+"PO-Revision-Date: 2026-12-11 11:25+0100\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: fr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: prefs.js:18
+msgid "General"
+msgstr "Général"
+
+#: prefs.js:24
+msgid "Engine"
+msgstr "Moteur"
+
+#: prefs.js:28
+msgid "Container engine"
+msgstr "Moteur de conteneurs"
+
+#: prefs.js:29
+msgid "Auto shows every engine found"
+msgstr "Auto affiche tous les moteurs trouvés"
+
+#: prefs.js:30
+msgid "Auto"
+msgstr "Auto"
+
+#: prefs.js:39
+msgid "Display"
+msgstr "Affichage"
+
+#: prefs.js:43
+msgid "Top bar icon"
+msgstr "Icône de la barre supérieure"
+
+#: prefs.js:44
+msgid "Changes apply immediately"
+msgstr "Les changements s’appliquent immédiatement"
+
+#: prefs.js:46
+msgid "Shipping container, vertical"
+msgstr "Conteneur maritime, vertical"
+
+#: prefs.js:47
+msgid "Shipping container"
+msgstr "Conteneur maritime"
+
+#: prefs.js:47
+msgid "Stacked containers"
+msgstr "Conteneurs empilés"
+
+#: prefs.js:47
+msgid "Cube"
+msgstr "Cube"
+
+#: prefs.js:48
+msgid "Layers"
+msgstr "Couches"
+
+#: prefs.js:48
+msgid "Crane hook"
+msgstr "Crochet de grue"
+
+#: prefs.js:48
+msgid "Icon theme (package)"
+msgstr "Thème d’icônes (paquet)"
+
+#: prefs.js:57
+msgid "Show stopped containers"
+msgstr "Afficher les conteneurs arrêtés"
+
+#: prefs.js:62
+msgid "Notifications"
+msgstr "Notifications"
+
+#: prefs.js:66
+msgid "Container stopped unexpectedly"
+msgstr "Arrêt inattendu d’un conteneur"
+
+#: prefs.js:67
+msgid ""
+"Crash (exit code other than 0) or out of memory. Stops you ask for are not "
+"reported."
+msgstr "Plantage (code de sortie différent de 0) ou manque de mémoire. Les arrêts que vous demandez ne sont pas signalés."
+
+#: prefs.js:73
+msgid "Container became unhealthy"
+msgstr "Conteneur en mauvaise santé"
+
+#: prefs.js:74
+msgid "Its health check keeps failing for 20 seconds"
+msgstr "Son contrôle de santé échoue pendant 20 secondes"
+
+#: prefs.js:81
+msgid "Terminal"
+msgstr "Terminal"
+
+#: prefs.js:82
+msgid ""
+"Used for \"Open shell\" and \"Follow logs\". Called as: <terminal> -- "
+"<command>"
+msgstr "Utilisé pour « Ouvrir un shell » et « Suivre les logs ». Appelé ainsi : <terminal> -- <commande>"
+
+#: prefs.js:86
+msgid "Terminal command"
+msgstr "Commande du terminal"
+
+#: ui/containerItem.js:20
+msgid "Running, unhealthy"
+msgstr "En cours d’exécution, en mauvaise santé"
+
+#: ui/containerItem.js:22
+msgid "Running, health check starting"
+msgstr "En cours d’exécution, contrôle de santé en démarrage"
+
+#: ui/containerItem.js:23
+msgid "Running"
+msgstr "En cours d’exécution"
+
+#: ui/containerItem.js:26
+msgid "Paused"
+msgstr "En pause"
+
+#: ui/containerItem.js:28
+msgid "Restarting"
+msgstr "Redémarrage en cours"
+
+#: ui/containerItem.js:30
+msgid "Created, never started"
+msgstr "Créé, jamais démarré"
+
+#: ui/containerItem.js:31
+msgid "Stopped"
+msgstr "Arrêté"
+
+#: ui/containerItem.js:37 ui/containerItem.js:44 ui/groupItem.js:112
+msgid "starting…"
+msgstr "démarrage…"
+
+#: ui/containerItem.js:38 ui/containerItem.js:43 ui/groupItem.js:112
+msgid "stopping…"
+msgstr "arrêt…"
+
+#: ui/containerItem.js:39
+msgid "restarting…"
+msgstr "redémarrage…"
+
+#: ui/containerItem.js:40
+msgid "pausing…"
+msgstr "mise en pause…"
+
+#: ui/containerItem.js:41
+msgid "resuming…"
+msgstr "reprise…"
+
+#: ui/containerItem.js:42
+msgid "killing…"
+msgstr "arrêt forcé…"
+
+#: ui/containerItem.js:45
+#, javascript-format
+msgid "waiting for %s…"
+msgstr "attend %s…"
+
+#: ui/containerItem.js:71
+msgid "healthy"
+msgstr "en bonne santé"
+
+#: ui/containerItem.js:73
+msgid "unhealthy"
+msgstr "en mauvaise santé"
+
+#: ui/containerItem.js:75
+msgid "starting"
+msgstr "en démarrage"
+
+#: ui/containerItem.js:87
+#, javascript-format
+msgid "CPU %s · RAM %s · %s"
+msgstr "CPU %s · RAM %s · %s"
+
+#: ui/containerItem.js:89
+#, javascript-format
+msgid "%d process"
+msgid_plural "%d processes"
+msgstr[0] "%d processus"
+msgstr[1] "%d processus"
+
+#: ui/containerItem.js:90
+#, javascript-format
+msgid "Network ↓ %s ↑ %s"
+msgstr "Réseau ↓ %s ↑ %s"
+
+#: ui/containerItem.js:94
+#, javascript-format
+msgid "Health: %s"
+msgstr "Santé : %s"
+
+#: ui/containerItem.js:96
+#, javascript-format
+msgid "Compose: %s"
+msgstr "Compose : %s"
+
+#: ui/containerItem.js:236
+msgid "Open shell"
+msgstr "Ouvrir un shell"
+
+#: ui/containerItem.js:240 ui/containerItem.js:245
+msgid "Stop"
+msgstr "Arrêter"
+
+#: ui/containerItem.js:241 ui/notifier.js:34
+msgid "Restart"
+msgstr "Redémarrer"
+
+#: ui/containerItem.js:242
+msgid "Pause"
+msgstr "Mettre en pause"
+
+#: ui/containerItem.js:244
+msgid "Resume"
+msgstr "Reprendre"
+
+#: ui/containerItem.js:247
+msgid "Start"
+msgstr "Démarrer"
+
+#: ui/containerItem.js:250
+msgid "Follow logs"
+msgstr "Suivre les logs"
+
+#: ui/containerItem.js:252
+msgid "Copy ID"
+msgstr "Copier l’ID"
+
+#: ui/groupItem.js:58
+msgid "Start all"
+msgstr "Tout démarrer"
+
+#: ui/groupItem.js:59
+msgid "Stop all"
+msgstr "Tout arrêter"
+
+#: ui/groupItem.js:92
+#, javascript-format
+msgid "Pod %s, %d of %d running"
+msgstr "Pod %s, %d sur %d en cours d’exécution"
+
+#: ui/groupItem.js:93
+#, javascript-format
+msgid "Compose project %s, %d of %d running"
+msgstr "Projet compose %s, %d sur %d en cours d’exécution"
+
+#: ui/indicator.js:68
+msgid "Preferences"
+msgstr "Préférences"
+
+#: ui/indicator.js:167
+#, javascript-format
+msgid "Disconnected, reconnecting… (%s)"
+msgstr "Déconnecté, reconnexion… (%s)"
+
+#: ui/indicator.js:168
+#, javascript-format
+msgid "Error: %s"
+msgstr "Erreur : %s"
+
+#: ui/indicator.js:170
+msgid "Loading…"
+msgstr "Chargement…"
+
+#: ui/indicator.js:172
+msgid "No running containers"
+msgstr "Aucun conteneur en cours d’exécution"
+
+#: ui/indicator.js:172
+msgid "No containers"
+msgstr "Aucun conteneur"
+
+#: ui/indicator.js:272
+msgid "No container engine reachable"
+msgstr "Aucun moteur de conteneurs joignable"
+
+#: ui/indicator.js:275
+msgid "Enable Podman socket"
+msgstr "Activer le socket Podman"
+
+#: ui/indicator.js:347
+#, javascript-format
+msgid "not started, %s failed"
+msgstr "non démarré, échec de %s"
+
+#: ui/indicator.js:349
+#, javascript-format
+msgid "not started, %s stayed unhealthy"
+msgstr "non démarré, %s est resté en mauvaise santé"
+
+#: ui/indicator.js:351
+#, javascript-format
+msgid "not started, %s exited with code %d"
+msgstr "non démarré, %s s’est terminé avec le code %d"
+
+#: ui/indicator.js:353
+#, javascript-format
+msgid "not started, %s stopped"
+msgstr "non démarré, %s s’est arrêté"
+
+#: ui/indicator.js:355
+#, javascript-format
+msgid "not started, timed out waiting for %s"
+msgstr "non démarré, délai dépassé en attendant %s"
+
+#: ui/indicator.js:374
+msgid "The container engine is no longer reachable."
+msgstr "Le moteur de conteneurs n’est plus joignable."
+
+#: ui/notifier.js:32
+msgid "Show logs"
+msgstr "Afficher les logs"
+
+#: ui/notifier.js:42
+#, javascript-format
+msgid "%s ran out of memory"
+msgstr "%s a manqué de mémoire"
+
+#: ui/notifier.js:43
+msgid ""
+"It was killed by the out-of-memory killer. Its memory limit may be too low."
+msgstr "Il a été arrêté faute de mémoire. Sa limite de mémoire est peut-être trop basse."
+
+#: ui/notifier.js:48
+#, javascript-format
+msgid "%s is unhealthy"
+msgstr "%s est en mauvaise santé"
+
+#: ui/notifier.js:49
+msgid "Its health check is failing."
+msgstr "Son contrôle de santé échoue."
+
+#: ui/notifier.js:54
+#, javascript-format
+msgid "%s stopped unexpectedly"
+msgstr "%s s’est arrêté de façon inattendue"
+
+#: ui/notifier.js:55
+#, javascript-format
+
+msgid "It exited with code %d."
+msgstr "Il s’est terminé avec le code %d."

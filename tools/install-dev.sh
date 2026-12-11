@@ -5,6 +5,7 @@ cd "$(dirname "$0")/.."
 UUID=$(sed -n 's/.*"uuid": *"\([^"]*\)".*/\1/p' metadata.json)
 DEST="$HOME/.local/share/gnome-shell/extensions/$UUID"
 glib-compile-schemas schemas/
+tools/compile-po.sh
 mkdir -p "$(dirname "$DEST")"
 ln -sfn "$PWD" "$DEST"
 echo "Linked $DEST -> $PWD"

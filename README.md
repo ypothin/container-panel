@@ -132,6 +132,12 @@ Ouvrez-les depuis le menu (**Preferences**) ou avec `gnome-extensions prefs cont
   pas le cas.
 - Pendant que le menu est ouvert, le texte d'uptime (« Up 5 minutes ») n'est pas mis à jour. Il est rafraîchi à chaque ouverture.
 
+## Langues
+
+L'interface est disponible en **anglais** (langue source) et en **français**. Elle suit la langue de
+votre session. Les textes d'état rédigés par le moteur lui-même (« Up 3 hours », « Exited (0) 5 minutes
+ago ») restent en anglais.
+
 ## Développement
 
 ### Architecture
@@ -143,6 +149,7 @@ Les choix structurants sont décrits dans les ADR :
 ```
 extension.js            enable() / disable()
 prefs.js                préférences (libadwaita)
+po/                     traductions (gettext)
 backend/
   client.js             API compatible Docker sur socket Unix (libsoup 3)
   detect.js             recherche des sockets, activation de podman.socket
@@ -176,6 +183,19 @@ tools/run-nested.sh --reset      # idem, en repartant des réglages par défaut
 Fermez la fenêtre et relancez pour tester la dernière version. Les réglages de ce Shell en fenêtre
 sont dans une base dconf séparée (`~/.config/dconf/container_panel_nested`) : votre session n'est pas modifiée.
 
+### Traductions
+
+Les textes sont extraits avec gettext dans `po/container-panel.pot`. Chaque langue a son fichier
+`po/<langue>.po`.
+
+```bash
+tools/update-po.sh      # après avoir modifié des textes : met à jour le .pot et les .po
+tools/compile-po.sh     # compile vers locale/ (fait aussi par install-dev, run-nested et pack)
+```
+
+Pour ajouter une langue :
+`msginit --locale=de_DE.UTF-8 --input=po/container-panel.pot --output=po/de.po`, puis traduire le fichier.
+
 ### Tests
 
 ```bash
@@ -205,7 +225,7 @@ podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db
 - [x] Stats CPU et RAM
 - [x] Regroupement compose / pod, démarrage et arrêt dans l'ordre des dépendances
 - [x] Notification quand un conteneur s'arrête anormalement ou reste unhealthy
-- [ ] Traduction française
+- [x] Traduction française (et anglais, langue source)
 - [ ] Images et volumes (liste, nettoyage), suppression de conteneur avec confirmation
 - [ ] Un vrai nom
 - [ ] Publication sur extensions.gnome.org

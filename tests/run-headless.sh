@@ -51,6 +51,7 @@ trap 'rm -rf "$ROOT"' EXIT
 EXT="$ROOT/data/gnome-shell/extensions"
 mkdir -p "$EXT" "$ROOT/config"
 glib-compile-schemas schemas/
+tools/compile-po.sh
 ln -s "$PWD" "$EXT/container-panel@th3_cre4tor"
 ln -s "$PWD/tests/harness@container-panel" "$EXT/harness@container-panel"
 

@@ -32,6 +32,7 @@ fi
 # The nested shell loads extensions from the real folder: make sure we are linked.
 [[ -L "$HOME/.local/share/gnome-shell/extensions/$UUID" ]] || tools/install-dev.sh >/dev/null
 glib-compile-schemas schemas/
+tools/compile-po.sh
 
 PROFILE=$(mktemp "${TMPDIR:-/tmp}/cp-dconf-profile.XXXX")
 trap 'rm -f "$PROFILE"' EXIT

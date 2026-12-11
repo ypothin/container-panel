@@ -65,6 +65,19 @@ export function statsSummary(s) {
     return `${formatCpu(s.cpu)} · ${formatMem(s.mem)}`;
 }
 
+function healthLabel(health) {
+    switch (health) {
+    case 'healthy':
+        return _('healthy');
+    case 'unhealthy':
+        return _('unhealthy');
+    case 'starting':
+        return _('starting');
+    default:
+        return health;
+    }
+}
+
 function infoText(c, stats = null) {
     const lines = [c.image, c.status];
     if (c.displayName && c.displayName !== c.name)
@@ -78,7 +91,7 @@ function infoText(c, stats = null) {
             GLib.format_size(stats.netRx), GLib.format_size(stats.netTx)));
     }
     if (c.health)
-        lines.push(_('Health: %s').format(c.health));
+        lines.push(_('Health: %s').format(healthLabel(c.health)));
     if (c.composeProject)
         lines.push(_('Compose: %s').format(c.composeProject));
     lines.push(c.shortId);
