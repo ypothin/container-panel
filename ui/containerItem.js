@@ -47,13 +47,15 @@ function formatMem(bytes) {
     return bytes === null ? '–' : GLib.format_size(bytes);
 }
 
-/** Short form for the row: "3.2% · 45.1 MB". */
-function statsSummary(s) {
+/** Short form for a row: "3,2 % · 45,1 Mo". Also used for group totals. */
+export function statsSummary(s) {
     return `${formatCpu(s.cpu)} · ${formatMem(s.mem)}`;
 }
 
 function infoText(c, stats = null) {
     const lines = [c.image, c.status];
+    if (c.displayName && c.displayName !== c.name)
+        lines.unshift(c.name);
     if (stats) {
         const pids = stats.pids ?? 0;
         lines.push(_('CPU %s · RAM %s · %s').format(
@@ -132,7 +134,16 @@ class ContainerItem extends PopupMenu.PopupSubMenuMenuItem {
 
     _syncLabel() {
         const busy = this._busy ? BUSY_TEXT[this._busy]?.() : null;
-        this.label.text = busy ? `${this.container.name} — ${busy}` : this.container.name;
+        const name = this.container.displayName ?? this.container.name;
+        this.label.text = busy ? `${name} — ${busy}` : name;
+    }
+
+    /** Indents the row under a compose/pod header. */
+    setGrouped(grouped) {
+        if (grouped)
+            this.add_style_class_name('container-panel-grouped');
+        else
+            this.remove_style_class_name('container-panel-grouped');
     }
 
     update(c) {

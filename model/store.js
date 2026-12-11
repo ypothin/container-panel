@@ -252,10 +252,20 @@ export const ContainerStore = GObject.registerClass({
     async _resync(entry) {
         const seq = ++entry.seq;
         try {
-            const list = await entry.client.listContainers({all: true}, entry.cancellable);
+            const [list, pods] = await Promise.all([
+                entry.client.listContainers({all: true}, entry.cancellable),
+                // Optional enrichment: never fail the resync because of it.
+                entry.client.podInfo(entry.cancellable).catch(e => {
+                    if (isCancelled(e))
+                        throw e;
+                    return new Map();
+                }),
+            ]);
             if (seq !== entry.seq || entry.dead)
                 return; // a newer resync already answered
-            entry.containers = list.map(summarize);
+            entry.containers = list
+                .map(c => summarize(c, pods.get(c.Id)))
+                .filter(c => !c.isInfra); // pod plumbing, not something to manage
             entry.loaded = true;
             entry.error = null;
         } catch (e) {
@@ -296,7 +306,7 @@ export const ContainerStore = GObject.registerClass({
             entry.connected,
             entry.error?.message ?? null,
             entry.containers.map(c => [c.id, c.name, c.image, c.state, c.health, c.ports,
-                c.composeProject, c.pod]),
+                c.composeProject, c.composeService, c.pod]),
         ]);
         if (signature === entry.signature && !entry.forceEmit)
             return;

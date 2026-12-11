@@ -96,6 +96,20 @@ export class EngineClient {
         return this._request('GET', `/containers/json?all=${all ? 1 : 0}`, {cancellable});
     }
 
+    /**
+     * Podman only: pod membership and infra flag, which the Docker-compatible
+     * list leaves out. The v4.0.0 prefix is accepted by Podman 4 to 6.
+     *
+     * @returns {Promise<Map<string, {podName: string|null, isInfra: boolean}>>}
+     */
+    async podInfo(cancellable = null) {
+        if (this.engine !== 'podman')
+            return new Map();
+        const list = await this._request('GET', '/v4.0.0/libpod/containers/json?all=true',
+            {cancellable});
+        return new Map(list.map(c => [c.Id, {podName: c.PodName || null, isInfra: Boolean(c.IsInfra)}]));
+    }
+
     inspect(id, cancellable = null) {
         return this._request('GET', `/containers/${encodeURIComponent(id)}/json`, {cancellable});
     }
@@ -184,8 +198,12 @@ function healthOf(status = '') {
     return normalizeHealth(m?.[1]);
 }
 
-/** Normalises one entry of GET /containers/json into what the UI needs. */
-export function summarize(c) {
+/**
+ * Normalises one entry of GET /containers/json into what the UI needs.
+ * @param {object} c
+ * @param {{podName?: string|null, isInfra?: boolean}} [extra] from podInfo()
+ */
+export function summarize(c, extra = {}) {
     const labels = c.Labels ?? {};
     return {
         id: c.Id,
@@ -205,8 +223,11 @@ export function summarize(c) {
                 container: p.PrivatePort,
                 proto: p.Type ?? 'tcp',
             })),
+        // Set by docker compose and podman-compose.
         composeProject: labels['com.docker.compose.project'] ?? null,
-        pod: c.Pod || null,      // Podman only
+        composeService: labels['com.docker.compose.service'] ?? null,
+        pod: extra.podName ?? null,       // Podman only
+        isInfra: extra.isInfra ?? false,  // the pod's internal "infra" container
     };
 }
 

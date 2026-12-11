@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Runs container-panel + the harness in an isolated headless GNOME Shell.
 # Isolated: own D-Bus session, dconf and extensions dir.
-# Creates/starts a container named cp-test on the local Podman (remove it after:
-# podman rm -f cp-test).
+# Creates/starts test containers on the local Podman: cp-test and a fake compose
+# project cp-demo. Remove them after: podman rm -f cp-test cp-demo-web-1 cp-demo-db-1
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -12,6 +12,14 @@ if ! podman container exists cp-test; then
     --health-cmd true --health-interval 2s docker.io/library/alpine sleep infinity >/dev/null
 fi
 podman start cp-test >/dev/null
+
+# A fake compose project (same labels as docker compose / podman-compose).
+for svc in web db; do
+  podman container exists cp-demo-$svc-1 || podman run -d --name cp-demo-$svc-1 --stop-timeout 2 \
+    --label com.docker.compose.project=cp-demo --label com.docker.compose.service=$svc \
+    docker.io/library/alpine sleep infinity >/dev/null
+  podman start cp-demo-$svc-1 >/dev/null
+done
 ROOT=$(mktemp -d "${TMPDIR:-/tmp}/cp-headless.XXXX")
 trap 'rm -rf "$ROOT"' EXIT
 EXT="$ROOT/data/gnome-shell/extensions"
@@ -24,7 +32,7 @@ export XDG_DATA_HOME="$ROOT/data" XDG_CONFIG_HOME="$ROOT/config"
 dbus-run-session -- bash -c '
   gsettings set org.gnome.shell disable-user-extensions false
   gsettings set org.gnome.shell enabled-extensions "[\"container-panel@th3_cre4tor\", \"harness@container-panel\"]"
-  timeout 36 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 \
+  timeout 50 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 \
       --wayland-display=cp-headless-wl 2>&1 || true
 ' 2>&1 | grep -E "harness|container-panel|JS ERROR|JS WARNING|Gjs-CRITICAL|already disposed|TypeError|ReferenceError" \
   | grep -v "^.*Loaded extension" || true

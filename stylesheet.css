@@ -31,3 +31,28 @@
   font-feature-settings: "tnum";
   color: alpha(currentColor, 0.7);
 }
+
+.container-panel-group {
+  font-weight: bold;
+}
+
+.container-panel-group-count {
+  margin: 0 6px;
+  font-weight: normal;
+  font-feature-settings: "tnum";
+  color: alpha(currentColor, 0.7);
+}
+
+.container-panel-group-button {
+  padding: 4px;
+  border-radius: 99px;
+}
+
+.container-panel-group-button:hover,
+.container-panel-group-button:focus {
+  background-color: alpha(currentColor, 0.1);
+}
+
+.container-panel-grouped {
+  padding-left: 32px;
+}

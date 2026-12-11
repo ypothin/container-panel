@@ -22,6 +22,11 @@
       <summary>Top bar icon</summary>
       <description>Name of an icon in icons/ (container-panel-NAME-symbolic.svg), or 'theme' for the icon theme's package icon.</description>
     </key>
+    <key name="collapsed-groups" type="as">
+      <default>[]</default>
+      <summary>Folded groups</summary>
+      <description>Compose projects ("compose:NAME") and pods ("pod:NAME") shown folded in the menu.</description>
+    </key>
     <key name="terminal" type="s">
       <default>'ptyxis'</default>
       <summary>Terminal used for shell and logs</summary>

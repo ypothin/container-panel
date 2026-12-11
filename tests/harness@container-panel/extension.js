@@ -32,7 +32,9 @@ function describe(menu, depth = 0) {
             out.push(...describe(it, depth));
             continue;
         }
-        const text = it.label?.text?.replace(/\n/g, ' | ') ?? `<${it.constructor.name}>`;
+        let text = it.label?.text?.replace(/\n/g, ' | ') ?? `<${it.constructor.name}>`;
+        if (it._countLabel)
+            text = `[group ${it.group?.kind}] ${text} ${it._countLabel.text}`;
         const stats = it._statsLabel?.visible ? ` {${it._statsLabel.text}}` : '';
         out.push(`${'  '.repeat(depth)}- ${text}${it.icon ? ` [${it.icon.icon_name}]` : ''}${stats}`);
         if (it.menu && it.menu !== menu && it.menu.isOpen)
@@ -45,6 +47,23 @@ function findContainer(name) {
     const walk = menu => {
         for (const it of items(menu)) {
             if (it.container?.name === name)
+                return it;
+            if (it.box && !it.label) {
+                const r = walk(it);
+                if (r)
+                    return r;
+            }
+        }
+        return null;
+    };
+    const ind = indicator();
+    return ind ? walk(ind.menu) : null;
+}
+
+function findGroup(name) {
+    const walk = menu => {
+        for (const it of items(menu)) {
+            if (it.group?.name === name)
                 return it;
             if (it.box && !it.label) {
                 const r = walk(it);
@@ -114,7 +133,31 @@ export default class Harness extends Extension {
             [27, () => dump('engine-docker')],
             [28, () => Main.extensionManager.lookup(UUID).stateObj.getSettings().reset('engine')],
             [31, () => dump('engine-auto')],
-            [32, () => log('DONE')],
+            [32, () => {
+                indicator().menu.open();
+                findGroup('cp-demo').activate(); // fold
+            }],
+            [33, () => {
+                dump('folded');
+                log(`menu still open after fold: ${indicator().menu.isOpen}`);
+                findGroup('cp-demo').activate(); // unfold
+            }],
+            [34, () => {
+                dump('unfolded');
+                const g = findGroup('cp-demo');
+                g._handlers.onGroupAction(g.group, 'stop');
+            }],
+            [35, () => dump('group-stopping')],
+            [39, () => {
+                dump('group-stopped');
+                const g = findGroup('cp-demo');
+                g._handlers.onGroupAction(g.group, 'start');
+            }],
+            [42, () => {
+                dump('group-started');
+                indicator().menu.close();
+            }],
+            [43, () => log('DONE')],
         ];
         steps.map(([s, fn]) => GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, s, () => {
             try {

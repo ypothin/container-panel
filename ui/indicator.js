@@ -16,7 +16,9 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 import {podmanInstalled, activatePodmanSocket} from '../backend/detect.js';
 import {ContainerStore} from '../model/store.js';
 import {StatsPoller} from '../model/stats.js';
-import {ContainerItem} from './containerItem.js';
+import {groupContainers} from '../model/grouping.js';
+import {ContainerItem, statsSummary} from './containerItem.js';
+import {GroupItem} from './groupItem.js';
 
 const ENGINE_NAME = {podman: 'Podman', docker: 'Docker'};
 
@@ -24,10 +26,6 @@ function isCancelled(e) {
     return e?.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED);
 }
 
-function byStateThenName(a, b) {
-    const rank = c => (c.state === 'running' ? 0 : c.state === 'paused' ? 1 : 2);
-    return rank(a) - rank(b) || a.name.localeCompare(b.name);
-}
 
 export const ContainerIndicator = GObject.registerClass(
 class ContainerIndicator extends PanelMenu.Button {
@@ -69,6 +67,7 @@ class ContainerIndicator extends PanelMenu.Button {
             'changed::engine', () => this._store.reset(this._settings.get_string('engine')),
             'changed::show-stopped', () => this._sync(),
             'changed::panel-icon', () => this._syncPanelIcon(),
+            'changed::collapsed-groups', () => this._sync(),
             this);
         // Stats cost requests: poll only while the menu is open.
         this._stats = new StatsPoller();
@@ -125,6 +124,7 @@ class ContainerIndicator extends PanelMenu.Button {
     _syncEngine(engine, showHeader, showStopped) {
         let s = this._sections.get(engine.id);
         if (!s) {
+            // items: row key -> ContainerItem (key = container id) or GroupItem (key = "g:" + group key)
             s = {section: new PopupMenu.PopupMenuSection(), items: new Map()};
             s.header = new PopupMenu.PopupSeparatorMenuItem(ENGINE_NAME[engine.engine] ?? engine.engine);
             s.status = new PopupMenu.PopupMenuItem('', {reactive: false});
@@ -137,8 +137,7 @@ class ContainerIndicator extends PanelMenu.Button {
         s.header.visible = showHeader;
 
         const shown = engine.containers
-            .filter(c => showStopped || c.state === 'running' || c.state === 'paused')
-            .sort(byStateThenName);
+            .filter(c => showStopped || c.state === 'running' || c.state === 'paused');
 
         // Status line: error > loading > empty.
         let status = null;
@@ -154,28 +153,78 @@ class ContainerIndicator extends PanelMenu.Button {
         if (status)
             s.status.label.text = status;
 
-        // Reconcile items.
-        const keep = new Set(shown.map(c => c.id));
-        for (const [id, item] of s.items) {
-            if (!keep.has(id)) {
+        // Rows, in menu order: each group header then its members, then the rest.
+        const collapsed = new Set(this._settings.get_strv('collapsed-groups'));
+        const {groups, singles} = groupContainers(shown);
+        const rows = [];
+        for (const group of groups) {
+            const isCollapsed = collapsed.has(group.key);
+            rows.push({key: `g:${group.key}`, group, collapsed: isCollapsed});
+            if (!isCollapsed)
+                group.members.forEach(c => rows.push({key: c.id, container: c, grouped: true}));
+        }
+        singles.forEach(c => rows.push({key: c.id, container: c, grouped: false}));
+
+        // Reconcile: drop rows that are gone, create new ones, update and reorder all.
+        const keep = new Set(rows.map(r => r.key));
+        for (const [key, item] of s.items) {
+            if (!keep.has(key)) {
                 item.destroy();
-                s.items.delete(id);
+                s.items.delete(key);
             }
         }
-        shown.forEach((c, i) => {
-            let item = s.items.get(c.id);
+        rows.forEach((row, i) => {
+            let item = s.items.get(row.key);
             if (!item) {
-                item = new ContainerItem({
-                    onAction: (it, verb) => this._runAction(engine.client, it, verb),
-                    onTerminal: (cont, args) => this._openTerminal(engine.client, args),
-                });
+                item = row.group ? this._newGroupItem(engine) : this._newContainerItem(engine);
                 s.section.addMenuItem(item);
-                s.items.set(c.id, item);
+                s.items.set(row.key, item);
             }
-            item.update(c);
-            item.setStats(this._stats.get(c.id));
+            if (row.group) {
+                item.update(row.group, row.collapsed);
+                item.setStatsText(this._groupStats(row.group));
+            } else {
+                item.update(row.container);
+                item.setGrouped(row.grouped);
+                item.setStats(this._stats.get(row.container.id));
+            }
             s.section.moveMenuItem(item, i + 2); // after header + status
         });
+    }
+
+    _newContainerItem(engine) {
+        return new ContainerItem({
+            onAction: (it, verb) => this._runAction(engine.client, it, verb),
+            onTerminal: (cont, args) => this._openTerminal(engine.client, args),
+        });
+    }
+
+    _newGroupItem(engine) {
+        return new GroupItem({
+            onToggle: group => this._toggleGroup(group),
+            onGroupAction: (group, verb) => this._runGroupAction(engine, group, verb),
+        });
+    }
+
+    _toggleGroup(group) {
+        const collapsed = new Set(this._settings.get_strv('collapsed-groups'));
+        if (collapsed.has(group.key))
+            collapsed.delete(group.key);
+        else
+            collapsed.add(group.key);
+        this._settings.set_strv('collapsed-groups', [...collapsed]); // triggers _sync()
+    }
+
+    /** Sum of the members' stats, or null when none is known (menu closed). */
+    _groupStats(group) {
+        const known = group.members.map(c => this._stats.get(c.id)).filter(Boolean);
+        if (known.length === 0)
+            return null;
+        const sum = key => {
+            const values = known.map(st => st[key]).filter(v => v !== null);
+            return values.length ? values.reduce((a, b) => a + b, 0) : null;
+        };
+        return statsSummary({cpu: sum('cpu'), mem: sum('mem')});
     }
 
     _statsTargets() {
@@ -187,8 +236,12 @@ class ContainerIndicator extends PanelMenu.Button {
 
     _applyStats() {
         for (const s of this._sections.values()) {
-            for (const [id, item] of s.items)
-                item.setStats(this._stats.get(id));
+            for (const item of s.items.values()) {
+                if (item instanceof GroupItem)
+                    item.setStatsText(this._groupStats(item.group));
+                else
+                    item.setStats(this._stats.get(item.container.id));
+            }
         }
     }
 
@@ -214,6 +267,31 @@ class ContainerIndicator extends PanelMenu.Button {
         client.action(id, verb, this._cancellable)
             .catch(e => this._showError(e, name))
             .finally(() => item.clearBusy());
+    }
+
+    /**
+     * Starts or stops every member of a group, in parallel. (Compose
+     * dependency order is not followed: the engine restarts dependants that
+     * fail, and the user can still act on one container.)
+     */
+    _runGroupAction(engine, group, verb) {
+        const targets = group.members.filter(c => verb === 'start'
+            ? c.state !== 'running' && c.state !== 'paused'
+            : c.state === 'running' || c.state === 'paused');
+        const s = this._sections.get(engine.id);
+        const items = targets.map(c => s?.items.get(c.id)).filter(Boolean); // absent when folded
+        items.forEach(item => item.setBusy(verb));
+
+        Promise.allSettled(targets.map(c => engine.client.action(c.id, verb, this._cancellable)))
+            .then(results => {
+                const failed = results
+                    .map((r, i) => (r.status === 'rejected' && !isCancelled(r.reason)
+                        ? `${targets[i].displayName ?? targets[i].name}: ${r.reason.message}` : null))
+                    .filter(Boolean);
+                if (failed.length)
+                    this._showError(new Error(failed.join('\n')), group.name);
+            })
+            .finally(() => items.forEach(item => item.clearBusy()));
     }
 
     _openTerminal(client, args) {
