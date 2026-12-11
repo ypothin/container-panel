@@ -16,6 +16,7 @@ import Gio from 'gi://Gio';
 
 import {detectEngines} from '../backend/detect.js';
 import {summarize} from '../backend/client.js';
+import {AlertDetector} from './alerts.js';
 
 const RESYNC_DELAY_MS = 250;
 // Podman sends health_status on every check, without the value: re-list, but lazily.
@@ -39,7 +40,11 @@ function clearSource(id) {
 }
 
 export const ContainerStore = GObject.registerClass({
-    Signals: {changed: {}},
+    Signals: {
+        changed: {},
+        // Something worth a notification: {kind, id, name, exitCode?, engineId}
+        alert: {param_types: [GObject.TYPE_JSOBJECT]},
+    },
 }, class ContainerStore extends GObject.Object {
     /** @param {'auto'|'podman'|'docker'} engine */
     constructor(engine = 'auto') {
@@ -100,6 +105,15 @@ export const ContainerStore = GObject.registerClass({
         }
     }
 
+    /**
+     * Tells the store that the extension itself is about to stop, restart or
+     * kill a container, so the resulting "die" is not reported as a crash.
+     */
+    noteIntent(id) {
+        for (const entry of this._entries.values())
+            entry.alerts.noteIntent(id);
+    }
+
     /** Drops every engine and detects again (engine setting changed). */
     reset(engine = this._engineFilter) {
         this._engineFilter = engine;
@@ -157,6 +171,7 @@ export const ContainerStore = GObject.registerClass({
                     retryId: 0,
                     seq: 0,
                     signature: '',
+                    alerts: new AlertDetector(), // per engine: lists are per engine
                     forceEmit: false,
                     backoff: BACKOFF_MIN_S,
                 };
@@ -235,6 +250,9 @@ export const ContainerStore = GObject.registerClass({
         const action = ev.Action ?? ev.status ?? '';
         if (IGNORED_ACTION.test(action))
             return;
+        const alert = entry.alerts.fromEvent(ev);
+        if (alert)
+            this._emitAlert(entry, alert);
         this._scheduleResync(entry,
             action.startsWith('health_status') ? HEALTH_RESYNC_DELAY_MS : RESYNC_DELAY_MS);
     }
@@ -263,11 +281,15 @@ export const ContainerStore = GObject.registerClass({
             ]);
             if (seq !== entry.seq || entry.dead)
                 return; // a newer resync already answered
+            const initial = !entry.loaded;
             entry.containers = list
                 .map(c => summarize(c, pods.get(c.Id)))
                 .filter(c => !c.isInfra); // pod plumbing, not something to manage
             entry.loaded = true;
             entry.error = null;
+            // Health is only known from the list (Podman's event carries no value).
+            for (const alert of entry.alerts.fromList(entry.containers, {initial}))
+                this._emitAlert(entry, alert);
         } catch (e) {
             if (isCancelled(e) || seq !== entry.seq || entry.dead)
                 return;
@@ -313,6 +335,11 @@ export const ContainerStore = GObject.registerClass({
         entry.signature = signature;
         entry.forceEmit = false;
         this._emitChanged();
+    }
+
+    _emitAlert(entry, alert) {
+        if (!this._destroyed)
+            this.emit('alert', {...alert, engineId: entry.client.id});
     }
 
     _emitChanged() {

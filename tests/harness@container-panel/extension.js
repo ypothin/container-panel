@@ -78,6 +78,23 @@ function findGroup(name) {
     return ind ? walk(ind.menu) : null;
 }
 
+// Not the podman CLI: in this isolated shell XDG dirs point to an empty storage.
+function startByName(...names) {
+    const store = indicator()._store;
+    for (const engine of store.engines) {
+        for (const c of engine.containers.filter(x => names.includes(x.name)))
+            engine.client.action(c.id, 'start').catch(e => log(`start ${c.name}: ${e.message}`));
+    }
+}
+
+function dumpNotifications(tag) {
+    const sources = Main.messageTray.getSources().filter(s => s.title === 'Container Panel');
+    const notifications = sources.flatMap(s => s.notifications);
+    log(`${tag}: ${notifications.length} notification(s)`);
+    for (const n of notifications)
+        log(`${tag}: "${n.title}" — ${n.body} [${n.actions.map(a => a.label).join(', ')}] urgency=${n.urgency}`);
+}
+
 function dump(tag) {
     const ind = indicator();
     if (!ind) {
@@ -175,7 +192,14 @@ export default class Harness extends Extension {
                 dump('deps-stopped');
                 indicator().menu.close();
             }],
-            [60, () => log('DONE')],
+            // Notifications: crash, OOM, unhealthy should notify; our own stop must not.
+            [60, () => {
+                startByName('cp-crash', 'cp-oom', 'cp-unh');
+                const item = findContainer('cp-term');
+                item._handlers.onAction(item, 'stop'); // exits 1 on SIGTERM
+            }],
+            [84, () => dumpNotifications('notifications')], // unhealthy needs 20 s
+            [85, () => log('DONE')],
         ];
         steps.map(([s, fn]) => GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, s, () => {
             try {

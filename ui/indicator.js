@@ -20,6 +20,7 @@ import {groupContainers} from '../model/grouping.js';
 import {startGroup, stopGroup} from '../model/groupRunner.js';
 import {ContainerItem, statsSummary} from './containerItem.js';
 import {GroupItem} from './groupItem.js';
+import {Notifier} from './notifier.js';
 import {OPACITY_SECONDARY} from './style.js';
 
 const ENGINE_NAME = {podman: 'Podman', docker: 'Docker'};
@@ -69,7 +70,19 @@ class ContainerIndicator extends PanelMenu.Button {
 
         // Store
         this._store = new ContainerStore(this._settings.get_string('engine'));
-        this._store.connectObject('changed', () => this._sync(), this);
+        this._store.connectObject(
+            'changed', () => this._sync(),
+            'alert', (_store, alert) => this._onAlert(alert),
+            this);
+        this._notifier = new Notifier({
+            iconFile: extension.dir.resolve_relative_path('icons/container-panel-cargo-vertical-symbolic.svg'),
+            onLogs: alert => this._withClient(alert, client =>
+                this._openTerminal(client, ['logs', '--tail', '200', '-f', alert.id])),
+            onRestart: alert => this._withClient(alert, client => {
+                client.action(alert.id, 'restart', this._cancellable)
+                    .catch(e => this._showError(e, alert.name));
+            }),
+        });
         this._settings.connectObject(
             'changed::engine', () => this._store.reset(this._settings.get_string('engine')),
             'changed::show-stopped', () => this._sync(),
@@ -273,6 +286,8 @@ class ContainerIndicator extends PanelMenu.Button {
         // The API call returns once the action is done (stop may wait for the
         // stop timeout). No manual refresh: the resulting event updates the store.
         const {id, name} = item.container;
+        if (verb === 'stop' || verb === 'restart' || verb === 'kill')
+            this._store.noteIntent(id); // the coming "die" is not a crash
         item.setBusy(verb);
         client.action(id, verb, this._cancellable)
             .catch(e => this._showError(e, name))
@@ -306,6 +321,8 @@ class ContainerIndicator extends PanelMenu.Button {
                 item.clearBusy();
         };
 
+        if (verb === 'stop')
+            group.members.forEach(c => this._store.noteIntent(c.id));
         const run = verb === 'start' ? startGroup : stopGroup;
         run(engine.client, group.members, {cancellable: this._cancellable, onProgress})
             .then(failed => {
@@ -343,6 +360,20 @@ class ContainerIndicator extends PanelMenu.Button {
         }
     }
 
+    _onAlert(alert) {
+        const key = alert.kind === 'unhealthy' ? 'notify-unhealthy' : 'notify-crash';
+        if (this._settings.get_boolean(key))
+            this._notifier.show(alert);
+    }
+
+    _withClient(alert, fn) {
+        const engine = this._store?.engines.find(e => e.id === alert.engineId);
+        if (engine)
+            fn(engine.client);
+        else
+            this._showError(new Error(_('The container engine is no longer reachable.')), alert.name);
+    }
+
     _openTerminal(client, args) {
         // The CLI targets the same socket the menu talks to.
         const cli = client.engine === 'podman'
@@ -372,6 +403,8 @@ class ContainerIndicator extends PanelMenu.Button {
         this._settings.disconnectObject(this);
         this._stats.disconnectObject(this);
         this._stats.destroy();
+        this._notifier.destroy();
+        this._notifier = null;
         this._stats = null;
         this._store.disconnectObject(this);
         this._store.destroy();

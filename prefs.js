@@ -58,6 +58,24 @@ export default class ContainerPanelPreferences extends ExtensionPreferences {
         settings.bind('show-stopped', stoppedRow, 'active', Gio.SettingsBindFlags.DEFAULT);
         displayGroup.add(stoppedRow);
 
+        // Notifications
+        const notifyGroup = new Adw.PreferencesGroup({title: _('Notifications')});
+        page.add(notifyGroup);
+
+        const crashRow = new Adw.SwitchRow({
+            title: _('Container stopped unexpectedly'),
+            subtitle: _('Crash (exit code other than 0) or out of memory. Stops you ask for are not reported.'),
+        });
+        settings.bind('notify-crash', crashRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        notifyGroup.add(crashRow);
+
+        const unhealthyRow = new Adw.SwitchRow({
+            title: _('Container became unhealthy'),
+            subtitle: _('Its health check keeps failing for 20 seconds'),
+        });
+        settings.bind('notify-unhealthy', unhealthyRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+        notifyGroup.add(unhealthyRow);
+
         // Terminal
         const termGroup = new Adw.PreferencesGroup({
             title: _('Terminal'),

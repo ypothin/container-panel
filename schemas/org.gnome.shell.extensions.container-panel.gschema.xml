@@ -27,6 +27,16 @@
       <summary>Folded groups</summary>
       <description>Compose projects ("compose:NAME") and pods ("pod:NAME") shown folded in the menu.</description>
     </key>
+    <key name="notify-crash" type="b">
+      <default>true</default>
+      <summary>Notify when a container stops unexpectedly</summary>
+      <description>Exit code other than 0 or a stop signal, or killed for lack of memory. Stops requested from the extension are not reported.</description>
+    </key>
+    <key name="notify-unhealthy" type="b">
+      <default>true</default>
+      <summary>Notify when a container becomes unhealthy</summary>
+      <description>Only once it has stayed unhealthy for 20 seconds: slow services often fail a few checks while starting.</description>
+    </key>
     <key name="terminal" type="s">
       <default>'ptyxis'</default>
       <summary>Terminal used for shell and logs</summary>

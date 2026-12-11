@@ -3,9 +3,12 @@
 # Isolated: own D-Bus session, dconf and extensions dir.
 # Creates test containers on the local Podman: cp-test, a fake compose project
 # cp-demo and a project with dependencies cp-dc. Remove them after:
-#   podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-db-1 cp-dc-mig-1 cp-dc-web-1
+#   podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db-1 \
+#     cp-crash cp-oom cp-unh cp-term
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+A=docker.io/library/alpine
 
 # Test container: healthcheck + short stop timeout so 'stop' is visible but quick.
 if ! podman container exists cp-test; then
@@ -21,6 +24,14 @@ for svc in web db; do
     docker.io/library/alpine sleep infinity >/dev/null
   podman start cp-demo-$svc-1 >/dev/null
 done
+
+# Notification scenario (started by the harness): crash, OOM, unhealthy; and
+# cp-term, running, exits 1 on SIGTERM: stopped from the menu, it must not notify.
+podman rm -f -t 0 cp-crash cp-oom cp-unh cp-term >/dev/null 2>&1 || true
+podman create --name cp-crash $A sh -c 'sleep 1; exit 3' >/dev/null
+podman create --name cp-oom --memory 8m $A sh -c 'x=0123456789; while :; do x=$x$x; done' >/dev/null
+podman create --name cp-unh --health-cmd false --health-interval 1s --health-retries 1 $A sleep infinity >/dev/null
+podman run -d --name cp-term --stop-timeout 5 $A sh -c 'trap "exit 1" TERM; sleep infinity & wait' >/dev/null
 
 # A compose project with dependencies, created stopped (recreated each run so
 # the db healthcheck delay is real): db <- mig (must exit 0) <- web.
@@ -47,7 +58,7 @@ export XDG_DATA_HOME="$ROOT/data" XDG_CONFIG_HOME="$ROOT/config"
 dbus-run-session -- bash -c '
   gsettings set org.gnome.shell disable-user-extensions false
   gsettings set org.gnome.shell enabled-extensions "[\"container-panel@th3_cre4tor\", \"harness@container-panel\"]"
-  timeout 66 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 \
+  timeout 92 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 \
       --wayland-display=cp-headless-wl 2>&1 || true
 ' 2>&1 | grep -E "harness|container-panel|JS ERROR|JS WARNING|Gjs-CRITICAL|already disposed|TypeError|ReferenceError" \
   | grep -v "^.*Loaded extension" || true

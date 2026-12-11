@@ -31,6 +31,14 @@ les logs en deux clics.
 - Ouvrir un port publié dans le navigateur.
 - Copier l'identifiant du conteneur.
 
+**Notifications**
+- Un conteneur **s'arrête anormalement** : plantage (code de sortie autre que 0 ou qu'un signal d'arrêt),
+  ou tué par manque de mémoire. La notification propose **Show logs** et **Restart**.
+- Un conteneur **reste unhealthy** pendant 20 s. Une base qui rate quelques checks pendant son
+  démarrage ne déclenche rien.
+- Les arrêts demandés depuis l'extension ne sont jamais signalés. Un conteneur qui plante en boucle
+  n'est signalé qu'une fois toutes les 2 minutes.
+
 **Projets compose et pods**
 - Les conteneurs sont regroupés par projet compose (docker compose ou podman-compose) et par pod Podman.
 - Pour chaque groupe : nombre de conteneurs actifs (`2/3`) et stats cumulées. On replie ou déplie le groupe d'un clic sur son en-tête.
@@ -94,6 +102,8 @@ Ouvrez-les depuis le menu (**Preferences**) ou avec `gnome-extensions prefs cont
 | Container engine | Moteurs affichés : tous ceux trouvés, Podman seul ou Docker seul | Auto |
 | Top bar icon | Icône de la barre du haut, parmi plusieurs dessins ou celle de votre thème d'icônes | Conteneur vertical |
 | Show stopped containers | Afficher aussi les conteneurs arrêtés | Oui |
+| Container stopped unexpectedly | Notifier les plantages et les manques de mémoire | Oui |
+| Container became unhealthy | Notifier un conteneur resté unhealthy 20 s | Oui |
 | Terminal command | Terminal lancé pour le shell et les logs, appelé ainsi : `<terminal> -- <commande>` | `ptyxis` |
 
 ## Ressources et confidentialité
@@ -117,6 +127,9 @@ Ouvrez-les depuis le menu (**Preferences**) ou avec `gnome-extensions prefs cont
 **Limites connues**
 - Pour un projet **podman-compose**, les conditions « healthy » de `depends_on` ne sont pas enregistrées sur les conteneurs. « Tout démarrer » attend donc seulement que les dépendances soient démarrées.
 - L'option compose `restart: true` n'est pas gérée. Elle sert à redémarrer les conteneurs dépendants quand une dépendance redémarre.
+- Un `docker stop` ou `podman stop` lancé en ligne de commande sur une application qui sort avec un
+  code d'erreur quand elle reçoit SIGTERM est signalé comme un plantage. Depuis l'extension, ce n'est
+  pas le cas.
 - Pendant que le menu est ouvert, le texte d'uptime (« Up 5 minutes ») n'est pas mis à jour. Il est rafraîchi à chaque ouverture.
 
 ## Développement
@@ -139,10 +152,13 @@ model/
   grouping.js           regroupement par projet compose / pod
   dependencies.js       lecture des dépendances, vagues de démarrage
   groupRunner.js        tout démarrer / tout arrêter dans l'ordre des dépendances
+  alerts.js             ce qui mérite une notification (plantage, mémoire, unhealthy)
 ui/
   indicator.js          bouton de la barre du haut et menu
   containerItem.js      ligne d'un conteneur et son sous-menu
   groupItem.js          en-tête d'un projet compose ou d'un pod
+  notifier.js           notifications GNOME avec actions
+  style.js              opacités communes
 icons/                  icônes symboliques de la barre du haut
 schemas/                schéma GSettings
 ```
@@ -165,6 +181,7 @@ sont dans une base dconf séparée (`~/.config/dconf/container_panel_nested`) : 
 ```bash
 gjs -m tests/grouping.js                   # tests unitaires : regroupement
 gjs -m tests/dependencies.js               # tests unitaires : dépendances et vagues
+gjs -m tests/alerts.js                     # tests unitaires : détection des notifications
 gjs -m tests/smoke.js [--events 30]        # client contre le moteur réel (et flux d'événements)
 gjs -m tests/store.js 30                   # affiche chaque changement du store
 gjs -m tests/stats.js 10                   # stats des conteneurs actifs
@@ -174,11 +191,12 @@ tests/run-headless.sh                      # test de bout en bout dans un GNOME 
 
 `tests/run-headless.sh` lance un GNOME Shell sans écran, avec son propre bus D-Bus, son dconf et son
 dossier d'extensions. Une extension de test (`tests/harness@container-panel`) y pilote le vrai menu :
-actions, groupes, dépendances, désactivation puis réactivation. Le script crée des conteneurs de test
+actions, groupes, dépendances, notifications, désactivation puis réactivation. Le script crée des conteneurs de test
 sur le Podman local ; supprimez-les ensuite :
 
 ```bash
-podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db-1
+podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db-1 \
+  cp-crash cp-oom cp-unh cp-term
 ```
 
 ## Feuille de route
@@ -186,7 +204,7 @@ podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db
 - [x] Liste en temps réel, actions, ports, shell et logs
 - [x] Stats CPU et RAM
 - [x] Regroupement compose / pod, démarrage et arrêt dans l'ordre des dépendances
-- [ ] Notification quand un conteneur s'arrête anormalement
+- [x] Notification quand un conteneur s'arrête anormalement ou reste unhealthy
 - [ ] Traduction française
 - [ ] Images et volumes (liste, nettoyage), suppression de conteneur avec confirmation
 - [ ] Un vrai nom
