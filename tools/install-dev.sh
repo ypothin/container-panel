@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: 2026 potpot
 # Links the working copy into the user's extensions folder and compiles the schema.
 set -euo pipefail
 cd "$(dirname "$0")/.."

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: 2026 potpot
 # Runs container-panel + the harness in an isolated headless GNOME Shell.
 # Isolated: own D-Bus session, dconf and extensions dir.
 # Creates test containers on the local Podman: cp-test, a fake compose project

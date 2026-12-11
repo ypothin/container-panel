@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Client for the Docker-compatible REST API, spoken over a Unix socket.
 // Podman exposes the same endpoints, so one client covers both engines.
 //

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Rows for the Images and Volumes submenus: what each one weighs and which
 // containers use it. Pure functions: testable with `gjs -m tests/resources.js`.
 //

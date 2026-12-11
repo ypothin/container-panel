@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Groups containers by compose project or Podman pod. Pure functions:
 // testable with `gjs -m tests/grouping.js`.
 

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // "Images" and "Volumes" submenus: size, which containers use each one, and
 // removal of the unused ones (two clicks: the button asks before removing).
 //

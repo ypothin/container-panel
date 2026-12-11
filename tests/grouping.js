@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Unit test for model/grouping.js. Usage: gjs -m tests/grouping.js
 import System from 'system';
 import {groupContainers} from '../model/grouping.js';

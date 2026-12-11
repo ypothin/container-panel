@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: 2026 potpot
 # Re-extracts translatable strings into po/container-panel.pot and merges them
 # into every po/*.po. Run after changing UI strings, then translate the new
 # (empty or "fuzzy") entries.

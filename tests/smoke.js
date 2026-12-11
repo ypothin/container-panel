@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Smoke test of the backend against the real engines.
 // Usage: gjs -m tests/smoke.js [--events SECONDS]
 

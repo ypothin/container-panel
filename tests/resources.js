@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Unit test for model/resources.js. Usage: gjs -m tests/resources.js
 import System from 'system';
 import {imageRows, volumeRows, totalSize} from '../model/resources.js';

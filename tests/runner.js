@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Runs startGroup/stopGroup on a compose project of the local engine and
 // prints the timeline. Usage: gjs -m tests/runner.js start|stop PROJECT
 

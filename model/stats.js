@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Polls resource usage of running containers, only while someone looks
 // (the indicator starts it when the menu opens and stops it when it closes).
 //

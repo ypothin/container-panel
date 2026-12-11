@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Finds reachable engine sockets and can activate the rootless Podman socket.
 // No Shell imports: testable with `gjs -m`.
 

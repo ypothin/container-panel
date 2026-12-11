@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Confirmation before removing a stopped container. The container's writable
 // layer (files changed inside it) is lost; named volumes are always kept,
 // anonymous ones too only if the box is ticked (the CLI's `rm -v`).

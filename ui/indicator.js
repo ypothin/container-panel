@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Top bar button + menu, kept in sync with ContainerStore.
 // The menu is reconciled (items keyed by container id), never rebuilt,
 // so it can stay open while containers change.

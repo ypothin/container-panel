@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Live container state for every detected engine.
 //
 // Per engine:  open /events  ->  on open and on each relevant event, re-list

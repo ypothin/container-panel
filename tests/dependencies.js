@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Unit test for model/dependencies.js. Usage: gjs -m tests/dependencies.js
 import System from 'system';
 import {parseDependsOnLabel, resolveDependencies, planWaves} from '../model/dependencies.js';

@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: 2026 potpot
 # Compiles po/*.po into locale/<lang>/LC_MESSAGES/container-panel.mo, where
 # GNOME Shell looks for an extension's translations. (tools/pack.sh does this
 # by itself through gnome-extensions pack --podir.)

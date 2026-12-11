@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Decides which container events deserve a notification.
 //
 // Observed on Podman 6.2 (and Docker behaves alike):

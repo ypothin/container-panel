@@ -1,7 +1,5 @@
 # Container Panel
 
-> Nom provisoire.
-
 Extension GNOME Shell pour gérer vos conteneurs **Podman** et **Docker** depuis la barre du haut :
 voir ce qui tourne, combien de ressources ça consomme, et démarrer, arrêter, ouvrir un shell ou lire
 les logs en deux clics.
@@ -247,9 +245,12 @@ podman volume rm cp-vol-used cp-vol-unused
 - [x] Traduction française (et anglais, langue source)
 - [x] Images et volumes : taille, utilisation, suppression de ce qui est inutilisé
 - [x] Suppression de conteneur avec confirmation
-- [ ] Un vrai nom
 - [ ] Publication sur extensions.gnome.org
 
 ## Licence
 
-À définir. Une licence compatible GPL est nécessaire pour publier sur extensions.gnome.org.
+[GNU GPL version 2 ou ultérieure](LICENSE) (`GPL-2.0-or-later`), comme GNOME Shell.
+
+L'extension est un logiciel libre et gratuit : vous pouvez l'utiliser, l'étudier, la modifier et la
+redistribuer. Une version modifiée que vous distribuez doit rester sous la même licence, avec son code
+source.

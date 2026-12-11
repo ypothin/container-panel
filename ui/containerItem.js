@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // One container in the menu. Updated in place by update(), so an open
 // submenu survives live refreshes.
 

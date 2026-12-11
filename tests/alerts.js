@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Unit test for model/alerts.js. Usage: gjs -m tests/alerts.js
 import System from 'system';
 import {AlertDetector} from '../model/alerts.js';

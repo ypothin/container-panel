@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-2.0-or-later
+# SPDX-FileCopyrightText: 2026 potpot
 # Opens a GNOME Shell in a window (mutter-devkit) running the current code of
 # the extension. Close the window and run again to test the latest changes:
 # no logout needed.

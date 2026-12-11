@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Runs the store for N seconds and prints every 'changed'.
 // Usage: gjs -m tests/store.js [SECONDS]
 

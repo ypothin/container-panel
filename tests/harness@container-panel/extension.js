@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Dev-only harness, loaded by tests/run-headless.sh next to container-panel.
 // Drives the real menu and logs "[harness] ..." lines that the script checks.
 

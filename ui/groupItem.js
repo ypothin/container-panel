@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPDX-FileCopyrightText: 2026 potpot
+
 // Header row of a compose project or pod. Clicking it folds/unfolds its
 // containers (without closing the menu); buttons start or stop the whole group.
 
