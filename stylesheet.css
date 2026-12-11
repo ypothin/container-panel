@@ -1,0 +1,26 @@
+.container-panel-count {
+  margin-left: 4px;
+  font-feature-settings: "tnum";
+}
+
+.container-panel-stopped {
+  color: alpha(currentColor, 0.6);
+}
+
+.container-panel-info {
+  font-size: 0.9em;
+  color: alpha(currentColor, 0.7);
+}
+
+.container-panel-unhealthy {
+  color: #e66100;
+}
+
+.container-panel-status {
+  font-style: italic;
+  color: alpha(currentColor, 0.7);
+}
+
+.container-panel-busy {
+  font-style: italic;
+}

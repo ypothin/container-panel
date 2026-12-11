@@ -1,0 +1,211 @@
+// Client for the Docker-compatible REST API, spoken over a Unix socket.
+// Podman exposes the same endpoints, so one client covers both engines.
+//
+// Must stay free of Shell imports (gi:// only) so it can be tested with plain `gjs -m`.
+
+import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+import Soup from 'gi://Soup?version=3.0';
+
+Gio._promisify(Soup.Session.prototype, 'send_and_read_async');
+Gio._promisify(Soup.Session.prototype, 'send_async');
+Gio._promisify(Gio.DataInputStream.prototype, 'read_line_async');
+
+// Host is ignored: the connection goes to the socket set as remote-connectable.
+const BASE = 'http://localhost';
+
+export const ACTIONS = ['start', 'stop', 'restart', 'pause', 'unpause', 'kill'];
+
+export class EngineError extends Error {
+    constructor(status, message) {
+        super(`HTTP ${status}: ${message}`);
+        this.name = 'EngineError';
+        this.status = status;
+    }
+}
+
+const decoder = new TextDecoder();
+const encoder = new TextEncoder();
+
+export class EngineClient {
+    /**
+     * @param {object} params
+     * @param {string} params.engine     'podman' | 'docker'
+     * @param {string} params.socketPath absolute path to the API socket
+     */
+    constructor({engine, socketPath}) {
+        this.engine = engine;
+        this.socketPath = socketPath;
+        this._cancellable = new Gio.Cancellable();
+
+        const address = Gio.UnixSocketAddress.new(socketPath);
+        // Short I/O timeout for request/response calls.
+        this._session = new Soup.Session({remote_connectable: address, timeout: 10});
+        // No timeout for the event stream: it can stay silent for hours.
+        this._streamSession = new Soup.Session({remote_connectable: address, timeout: 0});
+    }
+
+    get id() {
+        return `${this.engine}:${this.socketPath}`;
+    }
+
+    // ---- low level -------------------------------------------------------
+
+    async _request(method, path, {body = null, raw = false, cancellable = null} = {}) {
+        const msg = Soup.Message.new(method, `${BASE}${path}`);
+        if (body !== null) {
+            const bytes = new GLib.Bytes(encoder.encode(JSON.stringify(body)));
+            msg.set_request_body_from_bytes('application/json', bytes);
+        }
+
+        const bytes = await this._session.send_and_read_async(
+            msg, GLib.PRIORITY_DEFAULT, cancellable ?? this._cancellable);
+        const status = msg.get_status();
+        const text = bytes.get_size() > 0 ? decoder.decode(bytes.toArray()) : '';
+
+        // 304 = already in the requested state (e.g. start on a running container).
+        if (status === 304)
+            return null;
+        if (status < 200 || status >= 300) {
+            let message = text;
+            try {
+                message = JSON.parse(text).message ?? text;
+            } catch {}
+            throw new EngineError(status, message.trim());
+        }
+
+        if (raw)
+            return text;
+        return text ? JSON.parse(text) : null;
+    }
+
+    // ---- API -------------------------------------------------------------
+
+    /** Resolves to true when the engine answers. */
+    async ping(cancellable = null) {
+        const text = await this._request('GET', '/_ping', {raw: true, cancellable});
+        return text.trim() === 'OK';
+    }
+
+    version(cancellable = null) {
+        return this._request('GET', '/version', {cancellable});
+    }
+
+    /** @param {boolean} all include stopped containers */
+    listContainers({all = true} = {}, cancellable = null) {
+        return this._request('GET', `/containers/json?all=${all ? 1 : 0}`, {cancellable});
+    }
+
+    inspect(id, cancellable = null) {
+        return this._request('GET', `/containers/${encodeURIComponent(id)}/json`, {cancellable});
+    }
+
+    /** One-shot stats snapshot. Only call it while the menu is open. */
+    stats(id, cancellable = null) {
+        return this._request('GET',
+            `/containers/${encodeURIComponent(id)}/stats?stream=false`, {cancellable});
+    }
+
+    action(id, verb, cancellable = null) {
+        if (!ACTIONS.includes(verb))
+            throw new Error(`Unknown action: ${verb}`);
+        return this._request('POST',
+            `/containers/${encodeURIComponent(id)}/${verb}`, {cancellable});
+    }
+
+    remove(id, {force = false} = {}, cancellable = null) {
+        return this._request('DELETE',
+            `/containers/${encodeURIComponent(id)}?force=${force ? 1 : 0}`, {cancellable});
+    }
+
+    /**
+     * Streams container events until EOF, error or cancellation.
+     * Reconnection is the caller's job (see the store, step 4).
+     *
+     * @param {(event: object) => void} onEvent
+     * @param {Gio.Cancellable} cancellable
+     * @param {object} [opts]
+     * @param {() => void} [opts.onOpen] called once the stream is established,
+     *   so the caller can resync without missing events in between.
+     */
+    async watchEvents(onEvent, cancellable, {onOpen = null} = {}) {
+        const filters = encodeURIComponent(JSON.stringify({type: ['container']}));
+        const msg = Soup.Message.new('GET', `${BASE}/events?filters=${filters}`);
+        const stream = await this._streamSession.send_async(
+            msg, GLib.PRIORITY_DEFAULT, cancellable);
+
+        if (msg.get_status() !== 200)
+            throw new EngineError(msg.get_status(), msg.get_reason_phrase() ?? 'events');
+        onOpen?.();
+
+        const data = new Gio.DataInputStream({base_stream: stream, close_base_stream: true});
+        try {
+            for (;;) {
+                // eslint-disable-next-line no-await-in-loop
+                const [line] = await data.read_line_async(GLib.PRIORITY_DEFAULT, cancellable);
+                if (line === null)
+                    return; // EOF: engine stopped or socket closed
+                const text = decoder.decode(line).trim();
+                if (!text)
+                    continue;
+                let event;
+                try {
+                    event = JSON.parse(text);
+                } catch {
+                    continue; // ignore partial/garbage lines
+                }
+                onEvent(event);
+            }
+        } finally {
+            data.close(null);
+        }
+    }
+
+    destroy() {
+        this._cancellable.cancel();
+        this._session.abort();
+        this._streamSession.abort();
+    }
+}
+
+// ---- helpers for the UI ---------------------------------------------------
+
+/** @returns {'healthy'|'unhealthy'|'starting'|null} */
+function normalizeHealth(value) {
+    if (!value)
+        return null;
+    if (value.endsWith('starting'))
+        return 'starting';
+    return value === 'healthy' || value === 'unhealthy' ? value : null;
+}
+
+function healthOf(status = '') {
+    const m = /\((healthy|unhealthy|health: starting|starting)\)/.exec(status);
+    return normalizeHealth(m?.[1]);
+}
+
+/** Normalises one entry of GET /containers/json into what the UI needs. */
+export function summarize(c) {
+    const labels = c.Labels ?? {};
+    return {
+        id: c.Id,
+        shortId: c.Id.slice(0, 12),
+        name: (c.Names?.[0] ?? c.Id.slice(0, 12)).replace(/^\//, ''),
+        image: c.Image,
+        state: c.State,          // running | exited | paused | created | ...
+        status: c.Status,        // human text: "Up 3 hours (healthy)"
+        // Podman: Health.Status field. Docker: "(healthy)" in the Status text.
+        health: normalizeHealth(c.Health?.Status) ?? healthOf(c.Status),
+        created: c.Created,
+        ports: (c.Ports ?? [])
+            .filter(p => p.PublicPort)
+            .map(p => ({
+                ip: p.IP || '0.0.0.0',
+                host: p.PublicPort,
+                container: p.PrivatePort,
+                proto: p.Type ?? 'tcp',
+            })),
+        composeProject: labels['com.docker.compose.project'] ?? null,
+        pod: c.Pod || null,      // Podman only
+    };
+}

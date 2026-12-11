@@ -1,0 +1,6 @@
+{
+  "uuid": "harness@container-panel",
+  "name": "container-panel test harness",
+  "description": "Dev only: drives container-panel inside a headless shell (tests/run-headless.sh).",
+  "shell-version": ["51"]
+}
