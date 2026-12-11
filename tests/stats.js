@@ -40,10 +40,12 @@ async function main() {
     });
     poller.start(() => targets);
 
-    await new Promise(resolve => GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, seconds, () => {
-        resolve();
-        return GLib.SOURCE_REMOVE;
-    }));
+    await new Promise(resolve => {
+        GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, seconds, () => {
+            resolve();
+            return GLib.SOURCE_REMOVE;
+        });
+    });
     poller.destroy();
     clients.forEach(c => c.destroy());
 }

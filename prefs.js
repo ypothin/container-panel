@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2026 potpot
 
 import Adw from 'gi://Adw';
+import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 
@@ -82,7 +83,9 @@ export default class ContainerPanelPreferences extends ExtensionPreferences {
         // Terminal
         const termGroup = new Adw.PreferencesGroup({
             title: _('Terminal'),
-            description: _('Used for "Open shell" and "Follow logs". Called as: <terminal> -- <command>'),
+            // Adwaita reads descriptions as markup: escape the <terminal> placeholders.
+            description: GLib.markup_escape_text(
+                _('Used for "Open shell" and "Follow logs". Called as: <terminal> -- <command>'), -1),
         });
         page.add(termGroup);
 

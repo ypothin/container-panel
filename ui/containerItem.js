@@ -12,6 +12,7 @@ import Clutter from 'gi://Clutter';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {OPACITY_SECONDARY, OPACITY_STOPPED} from './style.js';
+import {portUrl} from '../model/ports.js';
 import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 // Status dot: colour from stylesheet.css (container-panel-dot-<tone>).
@@ -223,11 +224,16 @@ class ContainerItem extends PopupMenu.PopupSubMenuMenuItem {
         sub.addMenuItem(this._info);
 
         for (const p of c.ports) {
-            const host = p.ip === '0.0.0.0' || p.ip === '::' ? 'localhost' : p.ip;
-            const url = `http://${host}:${p.host}`;
-            sub.addAction(`${p.host} → ${p.container}/${p.proto}`, () => {
-                Gio.AppInfo.launch_default_for_uri_async(url, null, null, null);
-            }, 'web-browser-symbolic');
+            const text = `${p.host} → ${p.container}/${p.proto}`;
+            const url = portUrl(p);
+            if (url) {
+                sub.addAction(text, () => {
+                    Gio.AppInfo.launch_default_for_uri_async(url, null, null, null);
+                }, 'web-browser-symbolic');
+            } else {
+                // UDP and others: shown, but there is nothing to open.
+                sub.addMenuItem(new PopupMenu.PopupMenuItem(text, {reactive: false}));
+            }
         }
         if (c.ports.length)
             sub.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());

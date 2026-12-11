@@ -173,6 +173,7 @@ model/
   groupRunner.js        tout démarrer / tout arrêter dans l'ordre des dépendances
   alerts.js             ce qui mérite une notification (plantage, mémoire, unhealthy)
   resources.js          lignes des sous-menus images et volumes
+  ports.js              lien navigateur d'un port publié (IPv6, UDP)
 ui/
   indicator.js          bouton de la barre du haut et menu
   containerItem.js      ligne d'un conteneur et son sous-menu
@@ -211,6 +212,17 @@ tools/compile-po.sh     # compile vers locale/ (fait aussi par install-dev, run-
 Pour ajouter une langue :
 `msginit --locale=de_DE.UTF-8 --input=po/container-panel.pot --output=po/de.po`, puis traduire le fichier.
 
+### Vérification du code (lint)
+
+ESLint vérifie le code avec ses règles recommandées, adaptées à GJS (configuration dans
+`eslint.config.js`). Il faut Node.js, utilisé seulement pour le développement : rien de Node n'entre
+dans l'extension.
+
+```bash
+npm install        # une fois : installe ESLint dans node_modules/
+npm run lint
+```
+
 ### Tests
 
 ```bash
@@ -218,6 +230,7 @@ gjs -m tests/grouping.js                   # tests unitaires : regroupement
 gjs -m tests/dependencies.js               # tests unitaires : dépendances et vagues
 gjs -m tests/alerts.js                     # tests unitaires : détection des notifications
 gjs -m tests/resources.js                  # tests unitaires : images et volumes
+gjs -m tests/ports.js                      # tests unitaires : liens des ports
 gjs -m tests/smoke.js [--events 30]        # client contre le moteur réel (et flux d'événements)
 gjs -m tests/store.js 30                   # affiche chaque changement du store
 gjs -m tests/stats.js 10                   # stats des conteneurs actifs

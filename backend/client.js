@@ -73,7 +73,9 @@ export class EngineClient {
             let message = text;
             try {
                 message = JSON.parse(text).message ?? text;
-            } catch {}
+            } catch {
+                // Not JSON (e.g. a proxy's HTML page): keep the raw text.
+            }
             throw new EngineError(status, message.trim());
         }
 

@@ -447,6 +447,9 @@ class ContainerIndicator extends PanelMenu.Button {
     // ---- cleanup ----------------------------------------------------------
 
     destroy() {
+        // First: super.destroy() closes an open menu, and the close handler
+        // must not run on the half-destroyed indicator.
+        this.menu.disconnectObject(this);
         this._removeDialog?.destroy(); // not part of the menu
         this._cancellable.cancel();
         this._settings.disconnectObject(this);

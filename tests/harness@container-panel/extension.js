@@ -231,8 +231,8 @@ export default class Harness extends Extension {
             // Notifications: crash, OOM, unhealthy should notify; our own stop must not.
             [60, () => {
                 startByName('cp-crash', 'cp-oom', 'cp-unh');
-                const item = findContainer('cp-term');
-                item._handlers.onAction(item, 'stop'); // exits 1 on SIGTERM
+                const target = findContainer('cp-term');
+                target._handlers.onAction(target, 'stop'); // exits 1 on SIGTERM
             }],
             [62, () => indicator().menu.open()], // loads images and volumes
             [63, () => {
@@ -256,29 +256,29 @@ export default class Harness extends Extension {
             }],
             [68, () => indicator().menu.close()],
             [69, () => {
-                const item = findContainer('cp-rm-db');
-                item._handlers.onAction(item, 'remove');
+                const target = findContainer('cp-rm-db');
+                target._handlers.onAction(target, 'remove');
                 logDialog('remove-db');
             }],
             [70, () => clickDialogButton(1)], // Remove: refused, cp-rm-app needs it
             [71, () => {
                 log(`cp-rm-db still listed: ${findContainer('cp-rm-db') !== null}, dialog closed: ${!indicator()._removeDialog}`);
-                const item = findContainer('cp-rm-app');
-                item._handlers.onAction(item, 'remove');
+                const target = findContainer('cp-rm-app');
+                target._handlers.onAction(target, 'remove');
                 logDialog('remove-app');
             }],
             [72, () => clickDialogButton(0)], // Cancel
             [73, () => {
                 log(`after cancel: cp-rm-app still listed=${findContainer('cp-rm-app') !== null}`);
-                const item = findContainer('cp-rm-app');
-                item._handlers.onAction(item, 'remove');
+                const target = findContainer('cp-rm-app');
+                target._handlers.onAction(target, 'remove');
                 indicator()._removeDialog._volumesBox.checked = true;
             }],
             [74, () => clickDialogButton(1)],
             [76, () => {
                 log(`cp-rm-app removed: ${findContainer('cp-rm-app') === null}`);
-                const item = findContainer('cp-rm-db');
-                item._handlers.onAction(item, 'remove');
+                const target = findContainer('cp-rm-db');
+                target._handlers.onAction(target, 'remove');
             }],
             [77, () => clickDialogButton(1)],
             [79, () => log(`cp-rm-db removed: ${findContainer('cp-rm-db') === null}`)],
