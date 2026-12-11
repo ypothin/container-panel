@@ -8,7 +8,7 @@ import GLib from 'gi://GLib';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-const UUID = 'container-panel@th3_cre4tor';
+const UUID = 'container-panel@ypothin.github.io';
 const log = m => console.log(`[harness] ${m}`);
 
 // Disabling container-panel makes the Shell disable and re-enable every

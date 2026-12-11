@@ -82,13 +82,13 @@ if [ -n "${CP_SHELL_IMAGE:-}" ]; then
       mkdir -p -m 700 "$HOME" "$XDG_RUNTIME_DIR"
       EXT=$HOME/.local/share/gnome-shell/extensions
       mkdir -p "$EXT"
-      cp -r /src "$EXT/container-panel@th3_cre4tor"
-      ln -s "$EXT/container-panel@th3_cre4tor/tests/harness@container-panel" "$EXT/harness@container-panel"
+      cp -r /src "$EXT/container-panel@ypothin.github.io"
+      ln -s "$EXT/container-panel@ypothin.github.io/tests/harness@container-panel" "$EXT/harness@container-panel"
       echo "[harness] shell: $(gnome-shell --version)"
       dbus-run-session -- bash -c "
         gsettings set org.gnome.shell disable-user-extensions false
         gsettings set org.gnome.shell disable-extension-version-validation true
-        gsettings set org.gnome.shell enabled-extensions \"[\\\"container-panel@th3_cre4tor\\\", \\\"harness@container-panel\\\"]\"
+        gsettings set org.gnome.shell enabled-extensions \"[\\\"container-panel@ypothin.github.io\\\", \\\"harness@container-panel\\\"]\"
         timeout 100 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 \
           --wayland-display=cp-headless-wl 2>&1 || true"
     ' 2>&1 | grep -E "$FILTER|shell:" | grep -v "^.*Loaded extension" || true
@@ -99,13 +99,13 @@ ROOT=$(mktemp -d "${TMPDIR:-/tmp}/cp-headless.XXXX")
 trap 'rm -rf "$ROOT"' EXIT
 EXT="$ROOT/data/gnome-shell/extensions"
 mkdir -p "$EXT" "$ROOT/config"
-ln -s "$PWD" "$EXT/container-panel@th3_cre4tor"
+ln -s "$PWD" "$EXT/container-panel@ypothin.github.io"
 ln -s "$PWD/tests/harness@container-panel" "$EXT/harness@container-panel"
 
 export XDG_DATA_HOME="$ROOT/data" XDG_CONFIG_HOME="$ROOT/config"
 dbus-run-session -- bash -c '
   gsettings set org.gnome.shell disable-user-extensions false
-  gsettings set org.gnome.shell enabled-extensions "[\"container-panel@th3_cre4tor\", \"harness@container-panel\"]"
+  gsettings set org.gnome.shell enabled-extensions "[\"container-panel@ypothin.github.io\", \"harness@container-panel\"]"
   timeout 92 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 \
       --wayland-display=cp-headless-wl 2>&1 || true
 ' 2>&1 | grep -E "$FILTER" | grep -v "^.*Loaded extension" || true

@@ -92,14 +92,14 @@ schema. Then **log out and back in**: on Wayland, GNOME Shell only loads a new e
 session starts. Then enable it:
 
 ```bash
-gnome-extensions enable container-panel@th3_cre4tor
+gnome-extensions enable container-panel@ypothin.github.io
 ```
 
 ### From a package
 
 ```bash
-tools/pack.sh                                   # creates dist/container-panel@th3_cre4tor.shell-extension.zip
-gnome-extensions install --force dist/container-panel@th3_cre4tor.shell-extension.zip
+tools/pack.sh                                   # creates dist/container-panel@ypothin.github.io.shell-extension.zip
+gnome-extensions install --force dist/container-panel@ypothin.github.io.shell-extension.zip
 ```
 
 Then log out, log in and `gnome-extensions enable`, as above.
@@ -115,7 +115,7 @@ Then log out, log in and `gnome-extensions enable`, as above.
 
 ## Preferences
 
-Open them from the menu (**Preferences**) or with `gnome-extensions prefs container-panel@th3_cre4tor`.
+Open them from the menu (**Preferences**) or with `gnome-extensions prefs container-panel@ypothin.github.io`.
 
 | Setting | Effect | Default |
 |---|---|---|

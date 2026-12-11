@@ -1,10 +1,10 @@
 {
-  "uuid": "container-panel@th3_cre4tor",
+  "uuid": "container-panel@ypothin.github.io",
   "name": "Container Panel",
-  "description": "Quick access to Podman and Docker containers from the top bar: live status, ports, logs, shell and start/stop actions.",
+  "description": "Quick access to Podman and Docker containers from the top bar: live status, CPU and memory, ports, logs, shell, start/stop actions, compose projects and pods, images and volumes.\n\nNotifies when a container crashes or stays unhealthy.\n\n\"Copy ID\" writes the container ID to the clipboard, only when you click it. The extension only talks to the local engine socket: no network access, no telemetry.",
   "shell-version": ["46", "47", "48", "49", "50", "51"],
   "settings-schema": "org.gnome.shell.extensions.container-panel",
   "gettext-domain": "container-panel",
-  "url": "",
+  "url": "https://github.com/ypothin/container-panel",
   "version-name": "0.1.0"
 }
