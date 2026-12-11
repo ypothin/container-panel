@@ -1,4 +1,42 @@
+# --- Built from the sources (tools/*.sh recreate them) -----------------------
 schemas/gschemas.compiled
-dist/
 locale/
+*.mo
+dist/
+*.shell-extension.zip
+
+# --- Translation tools --------------------------------------------------------
+*.po~
+*.pot~
+po/*.bak
+
+# --- Node.js (ESLint, development only) ---------------------------------------
 node_modules/
+.eslintcache
+npm-debug.log*
+.npm/
+
+# --- Secrets and local settings: never commit --------------------------------
+.env
+.env.*
+*.pem
+*.key
+.claude/settings.local.json
+
+# --- Editors and IDEs ---------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+\#*\#
+.\#*
+
+# --- Desktop / OS -------------------------------------------------------------
+.directory
+.DS_Store
+Thumbs.db
+
+# --- Logs and temporary files -------------------------------------------------
+*.log
+*.tmp
