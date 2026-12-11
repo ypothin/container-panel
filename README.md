@@ -163,9 +163,10 @@ ago") stay in English.
 
 ### Architecture
 
-The structuring choices are described in the ADRs (in French):
-[ADR-0001](docs/adr/0001-backend-api-socket.md) (Docker-compatible API over a Unix socket) and
-[ADR-0002](docs/adr/0002-group-dependency-order.md) (dependency order for groups).
+Two structuring choices: the extension talks to the engines through the **Docker-compatible REST
+API over their Unix socket** (one client for Podman and Docker, no CLI parsing, live events), and
+"start all / stop all" follows the **dependency order** that docker compose and podman-compose
+record on the containers.
 
 ```
 extension.js            enable() / disable()

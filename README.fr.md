@@ -156,9 +156,10 @@ ago ») restent en anglais.
 
 ### Architecture
 
-Les choix structurants sont décrits dans les ADR :
-[ADR-0001](docs/adr/0001-backend-api-socket.md) (API compatible Docker sur socket Unix) et
-[ADR-0002](docs/adr/0002-group-dependency-order.md) (ordre des dépendances des groupes).
+Deux choix structurants : l'extension parle aux moteurs par l'**API REST compatible Docker sur leur
+socket Unix** (un seul client pour Podman et Docker, pas d'analyse de la sortie des commandes,
+événements en direct), et « tout démarrer / tout arrêter » suit l'**ordre des dépendances** que
+docker compose et podman-compose enregistrent sur les conteneurs.
 
 ```
 extension.js            enable() / disable()
