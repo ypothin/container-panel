@@ -1,6 +1,10 @@
 # Container Panel
 
-**English** · [Français](README.fr.md)
+[![CI](https://github.com/ypothin/container-panel/actions/workflows/ci.yml/badge.svg)](https://github.com/ypothin/container-panel/actions/workflows/ci.yml)
+[![GNOME Shell](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fypothin%2Fcontainer-panel%2Fmaster%2Fmetadata.json&query=%24%5B%27shell-version%27%5D&label=GNOME%20Shell&color=4a86cf&logo=gnome&logoColor=white)](metadata.json)
+[![Release](https://img.shields.io/github/v/release/ypothin/container-panel?include_prereleases&sort=semver)](https://github.com/ypothin/container-panel/releases)
+[![License](https://img.shields.io/github/license/ypothin/container-panel)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/ypothin/container-panel)](https://github.com/ypothin/container-panel/commits/master)
 
 A GNOME Shell extension to manage your **Podman** and **Docker** containers from the top bar:
 see what is running and how much it uses, and start, stop, open a shell or read the logs in two
@@ -62,7 +66,7 @@ clicks.
 
 ## Requirements
 
-- **GNOME Shell 51**.
+- **GNOME Shell 46 to 51** (tested on each: 46.10, 47.10, 48.8, 49.10, 50.6, 51.1).
 - **Podman 4 or later** (rootless or rootful), and/or **Docker**.
 - **The engine's API must be reachable through its socket**:
   - Rootless Podman: `systemctl --user enable --now podman.socket`. The extension also offers a button for it.
@@ -204,6 +208,13 @@ schemas/                GSettings schema
 sudo dnf install mutter-devkit   # once
 tools/run-nested.sh              # GNOME Shell in a window, with the current code
 tools/run-nested.sh --reset      # same, starting from default settings
+```
+
+To run the end-to-end test on another GNOME version, give a Fedora image (Fedora 40 = GNOME 46,
+41 = 47, 42 = 48, 43 = 49, 44 = 50): the Shell then runs in a container, against your Podman.
+
+```bash
+CP_SHELL_IMAGE=fedora:40 tests/run-headless.sh   # GNOME 46
 ```
 
 Close the window and run it again to test the latest code. This windowed Shell keeps its settings

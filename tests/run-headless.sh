@@ -2,6 +2,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # SPDX-FileCopyrightText: 2026 potpot
 # Runs container-panel + the harness in an isolated headless GNOME Shell.
+# CP_SHELL_IMAGE=fedora:40 runs it on that Fedora's GNOME Shell (40 = GNOME 46).
 # Isolated: own D-Bus session, dconf and extensions dir.
 # Creates test containers on the local Podman: cp-test, a fake compose project
 # cp-demo and a project with dependencies cp-dc. Remove them after:
@@ -57,12 +58,47 @@ podman create --name cp-dc-mig-1 $L --label com.docker.compose.service=mig \
 podman create --name cp-dc-web-1 $L --label com.docker.compose.service=web \
   --label 'com.docker.compose.depends_on=mig:service_completed_successfully:false,db:service_healthy:false' \
   $A sleep infinity >/dev/null
+glib-compile-schemas schemas/
+tools/compile-po.sh
+FILTER="harness|container-panel|JS ERROR|JS WARNING|Gjs-CRITICAL|already disposed|TypeError|ReferenceError"
+
+if [ -n "${CP_SHELL_IMAGE:-}" ]; then
+  # Another GNOME Shell version, from a Fedora image (e.g. CP_SHELL_IMAGE=fedora:42
+  # for GNOME 48). The Shell runs in a container as you, against your Podman
+  # through its socket. Version validation is off so that versions not yet in
+  # metadata.json can be tested.
+  tag="cp-shell-test:${CP_SHELL_IMAGE##*:}"
+  if ! podman image exists "$tag"; then
+    printf 'FROM registry.fedoraproject.org/%s\nRUN dnf install -y --setopt=install_weak_deps=False gnome-shell dbus-daemon glib2 gettext mesa-dri-drivers && dnf clean all\n' \
+      "$CP_SHELL_IMAGE" | podman build -q -t "$tag" -f - . >/dev/null
+  fi
+  sock="${XDG_RUNTIME_DIR}/podman/podman.sock"
+  podman run --rm --userns=keep-id --user "$(id -u):$(id -g)" --security-opt label=disable \
+    -v "$PWD":/src:ro -v "$sock":/run/podman-host/podman.sock \
+    -v /run/dbus/system_bus_socket:/run/dbus/system_bus_socket \
+    -e DOCKER_HOST=unix:///run/podman-host/podman.sock "$tag" bash -c '
+      set -e
+      export HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/xdg-run
+      mkdir -p -m 700 "$HOME" "$XDG_RUNTIME_DIR"
+      EXT=$HOME/.local/share/gnome-shell/extensions
+      mkdir -p "$EXT"
+      cp -r /src "$EXT/container-panel@th3_cre4tor"
+      ln -s "$EXT/container-panel@th3_cre4tor/tests/harness@container-panel" "$EXT/harness@container-panel"
+      echo "[harness] shell: $(gnome-shell --version)"
+      dbus-run-session -- bash -c "
+        gsettings set org.gnome.shell disable-user-extensions false
+        gsettings set org.gnome.shell disable-extension-version-validation true
+        gsettings set org.gnome.shell enabled-extensions \"[\\\"container-panel@th3_cre4tor\\\", \\\"harness@container-panel\\\"]\"
+        timeout 100 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 \
+          --wayland-display=cp-headless-wl 2>&1 || true"
+    ' 2>&1 | grep -E "$FILTER|shell:" | grep -v "^.*Loaded extension" || true
+  exit 0
+fi
+
 ROOT=$(mktemp -d "${TMPDIR:-/tmp}/cp-headless.XXXX")
 trap 'rm -rf "$ROOT"' EXIT
 EXT="$ROOT/data/gnome-shell/extensions"
 mkdir -p "$EXT" "$ROOT/config"
-glib-compile-schemas schemas/
-tools/compile-po.sh
 ln -s "$PWD" "$EXT/container-panel@th3_cre4tor"
 ln -s "$PWD/tests/harness@container-panel" "$EXT/harness@container-panel"
 
@@ -72,5 +108,4 @@ dbus-run-session -- bash -c '
   gsettings set org.gnome.shell enabled-extensions "[\"container-panel@th3_cre4tor\", \"harness@container-panel\"]"
   timeout 92 gnome-shell --headless --wayland --no-x11 --virtual-monitor 1280x800 \
       --wayland-display=cp-headless-wl 2>&1 || true
-' 2>&1 | grep -E "harness|container-panel|JS ERROR|JS WARNING|Gjs-CRITICAL|already disposed|TypeError|ReferenceError" \
-  | grep -v "^.*Loaded extension" || true
+' 2>&1 | grep -E "$FILTER" | grep -v "^.*Loaded extension" || true

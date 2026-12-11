@@ -49,7 +49,12 @@ class ResourceItem extends PopupMenu.PopupBaseMenuItem {
     _init({title, detail, removable, onRemove}) {
         super._init({style_class: 'container-panel-resource'});
 
-        const box = new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, x_expand: true});
+        const box = new St.BoxLayout({x_expand: true});
+        // GNOME 48 replaced `vertical` with `orientation`; support both.
+        if ('orientation' in box)
+            box.orientation = Clutter.Orientation.VERTICAL;
+        else
+            box.vertical = true;
         this.label = new St.Label({text: title});
         this.label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
         box.add_child(this.label);
@@ -174,7 +179,11 @@ export class ResourcesSection extends PopupMenu.PopupMenuSection {
         const results = await Promise.all(engines.map(engine => this._load(engine)));
         if (generation !== this._generation || !this._images)
             return; // a newer reload started, or destroyed meanwhile
-        this._fill(results.filter(r => r !== null), engines.length > 1);
+        try {
+            this._fill(results.filter(r => r !== null), engines.length > 1);
+        } catch (e) {
+            this._onError(e, _('Images and volumes'));
+        }
     }
 
     async _load(engine) {

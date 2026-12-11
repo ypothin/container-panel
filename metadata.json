@@ -2,7 +2,7 @@
   "uuid": "container-panel@th3_cre4tor",
   "name": "Container Panel",
   "description": "Quick access to Podman and Docker containers from the top bar: live status, ports, logs, shell and start/stop actions.",
-  "shell-version": ["51"],
+  "shell-version": ["46", "47", "48", "49", "50", "51"],
   "settings-schema": "org.gnome.shell.extensions.container-panel",
   "gettext-domain": "container-panel",
   "url": "",
