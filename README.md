@@ -15,6 +15,8 @@ les logs en deux clics.
 **Vue d'ensemble**
 - Icône dans la barre du haut avec le nombre de conteneurs actifs.
 - Liste mise à jour **en temps réel**. Le menu reste ouvert pendant les changements.
+- Une pastille indique l'état d'un coup d'œil : verte (actif), jaune (en pause, ou santé en cours
+  de vérification), orange (unhealthy), grise (arrêté), cercle vide (jamais démarré).
 - Pour chaque conteneur : état, image, uptime, santé (healthcheck), ports publiés.
 - Podman et Docker en même temps si les deux sont présents.
 

@@ -8,15 +8,30 @@ import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {OPACITY_SECONDARY, OPACITY_STOPPED} from './style.js';
 import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 
-const STATE_ICON = {
-    running: 'media-playback-start-symbolic',
-    paused: 'media-playback-pause-symbolic',
-    exited: 'media-playback-stop-symbolic',
-    stopped: 'media-playback-stop-symbolic',
-    created: 'document-new-symbolic',
-};
+// Status dot: colour from stylesheet.css (container-panel-dot-<tone>).
+// Colour is never the only cue: "created" uses a ring, and the state is
+// spelled out in the submenu and in the accessible name.
+function dotFor(c) {
+    if (c.state === 'running') {
+        if (c.health === 'unhealthy')
+            return {tone: 'warning', ring: false, label: _('Running, unhealthy')};
+        if (c.health === 'starting')
+            return {tone: 'pending', ring: false, label: _('Running, health check starting')};
+        return {tone: 'running', ring: false, label: _('Running')};
+    }
+    if (c.state === 'paused')
+        return {tone: 'pending', ring: false, label: _('Paused')};
+    if (c.state === 'restarting')
+        return {tone: 'pending', ring: false, label: _('Restarting')};
+    if (c.state === 'created' || c.state === 'configured')
+        return {tone: 'idle', ring: true, label: _('Created, never started')};
+    return {tone: 'idle', ring: false, label: _('Stopped')};
+}
+
+const DOT_TONES = ['running', 'pending', 'warning', 'idle'];
 
 const BUSY_TEXT = {
     start: () => _('starting…'),
@@ -30,11 +45,6 @@ const BUSY_TEXT = {
     waiting: dependency => _('waiting for %s…').format(dependency),
 };
 
-function iconFor(c) {
-    if (c.state === 'running' && c.health === 'unhealthy')
-        return 'dialog-warning-symbolic';
-    return STATE_ICON[c.state] ?? 'dialog-question-symbolic';
-}
 
 // Locale-aware like GLib.format_size: "3,2 %" in French, "3.2%" in English.
 const cpuFormat = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 1});
@@ -81,6 +91,7 @@ class ContainerItem extends PopupMenu.PopupSubMenuMenuItem {
      * @param {object} handlers
      * @param {(item: ContainerItem, verb: string) => void} handlers.onAction
      * @param {(c: object, args: string[]) => void} handlers.onTerminal
+     * @param {{dot: Gio.Icon, ring: Gio.Icon}} handlers.icons bundled status icons
      */
     _init(handlers) {
         super._init('', true);
@@ -96,6 +107,7 @@ class ContainerItem extends PopupMenu.PopupSubMenuMenuItem {
             style_class: 'container-panel-stats',
             y_align: Clutter.ActorAlign.CENTER,
             visible: false,
+            opacity: OPACITY_SECONDARY,
         });
         if (this._triangleBin)
             this.insert_child_below(this._statsLabel, this._triangleBin);
@@ -148,6 +160,16 @@ class ContainerItem extends PopupMenu.PopupSubMenuMenuItem {
         this.label.text = busy ? `${name} — ${busy}` : name;
     }
 
+    _syncDot(c) {
+        const dot = dotFor(c);
+        this.dotState = dot.ring ? `${dot.tone}-ring` : dot.tone; // read by the test harness
+        this.icon.gicon = dot.ring ? this._handlers.icons.ring : this._handlers.icons.dot;
+        for (const tone of DOT_TONES)
+            this.icon.remove_style_class_name(`container-panel-dot-${tone}`);
+        this.icon.add_style_class_name(`container-panel-dot-${dot.tone}`);
+        this.accessible_name = `${c.displayName ?? c.name}, ${dot.label}`;
+    }
+
     /** Indents the row under a compose/pod header. */
     setGrouped(grouped) {
         if (grouped)
@@ -159,16 +181,10 @@ class ContainerItem extends PopupMenu.PopupSubMenuMenuItem {
     update(c) {
         this.container = c;
         this._syncLabel();
-        this.icon.icon_name = iconFor(c);
+        this._syncDot(c);
 
-        if (c.state === 'running')
-            this.remove_style_class_name('container-panel-stopped');
-        else
-            this.add_style_class_name('container-panel-stopped');
-        if (c.health === 'unhealthy')
-            this.add_style_class_name('container-panel-unhealthy');
-        else
-            this.remove_style_class_name('container-panel-unhealthy');
+        // The dot carries the state; the name is only dimmed when not running.
+        this.label.opacity = c.state === 'running' || c.state === 'paused' ? 255 : OPACITY_STOPPED;
 
         // Rebuild actions only when they would differ; otherwise just update text.
         const layout = JSON.stringify([c.state, c.ports]);
@@ -186,6 +202,7 @@ class ContainerItem extends PopupMenu.PopupSubMenuMenuItem {
 
         this._info = new PopupMenu.PopupMenuItem(infoText(c, this._stats), {reactive: false});
         this._info.label.add_style_class_name('container-panel-info');
+        this._info.label.opacity = OPACITY_SECONDARY;
         sub.addMenuItem(this._info);
 
         for (const p of c.ports) {

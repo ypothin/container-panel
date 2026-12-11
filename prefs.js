@@ -6,7 +6,7 @@ import {ExtensionPreferences, gettext as _} from
     'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
 const ENGINES = ['auto', 'podman', 'docker'];
-// Keep in sync with icons/container-panel-NAME-symbolic.svg.
+// Keep in sync with icons/container-panel-NAME-symbolic.svg (dot and ring are status icons, not panel icons).
 const PANEL_ICONS = ['cargo-vertical', 'cargo', 'stack', 'cube', 'layers', 'crane', 'theme'];
 
 export default class ContainerPanelPreferences extends ExtensionPreferences {

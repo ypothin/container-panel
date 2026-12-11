@@ -20,6 +20,7 @@ import {groupContainers} from '../model/grouping.js';
 import {startGroup, stopGroup} from '../model/groupRunner.js';
 import {ContainerItem, statsSummary} from './containerItem.js';
 import {GroupItem} from './groupItem.js';
+import {OPACITY_SECONDARY} from './style.js';
 
 const ENGINE_NAME = {podman: 'Podman', docker: 'Docker'};
 
@@ -38,6 +39,10 @@ class ContainerIndicator extends PanelMenu.Button {
         this._cancellable = new Gio.Cancellable();
         this._sections = new Map();  // engine id -> {section, header, status, items}
         this._groupsBusy = new Map(); // group key -> 'start'|'stop' in progress
+        const bundled = name => new Gio.FileIcon({
+            file: extension.dir.resolve_relative_path(`icons/container-panel-${name}-symbolic.svg`),
+        });
+        this._statusIcons = {dot: bundled('dot'), ring: bundled('ring')};
 
         // Panel button
         const box = new St.BoxLayout({style_class: 'panel-status-menu-box'});
@@ -131,6 +136,7 @@ class ContainerIndicator extends PanelMenu.Button {
             s.header = new PopupMenu.PopupSeparatorMenuItem(ENGINE_NAME[engine.engine] ?? engine.engine);
             s.status = new PopupMenu.PopupMenuItem('', {reactive: false});
             s.status.label.add_style_class_name('container-panel-status');
+            s.status.label.opacity = OPACITY_SECONDARY;
             s.section.addMenuItem(s.header);
             s.section.addMenuItem(s.status);
             this._enginesSection.addMenuItem(s.section);
@@ -199,6 +205,7 @@ class ContainerIndicator extends PanelMenu.Button {
         return new ContainerItem({
             onAction: (it, verb) => this._runAction(engine.client, it, verb),
             onTerminal: (cont, args) => this._openTerminal(engine.client, args),
+            icons: this._statusIcons,
         });
     }
 

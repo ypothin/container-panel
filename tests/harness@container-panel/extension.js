@@ -36,7 +36,8 @@ function describe(menu, depth = 0) {
         if (it._countLabel)
             text = `[group ${it.group?.kind}] ${text} ${it._countLabel.text}`;
         const stats = it._statsLabel?.visible ? ` {${it._statsLabel.text}}` : '';
-        out.push(`${'  '.repeat(depth)}- ${text}${it.icon ? ` [${it.icon.icon_name}]` : ''}${stats}`);
+        const icon = it.dotState ?? it.icon?.icon_name;
+        out.push(`${'  '.repeat(depth)}- ${text}${icon ? ` [${icon}]` : ''}${stats}`);
         if (it.menu && it.menu !== menu && it.menu.isOpen)
             out.push(...describe(it.menu, depth + 1));
     }

@@ -1,24 +1,16 @@
+/* St has no currentColor: dimming is done with actor opacity (ui/style.js). */
+
 .container-panel-count {
   margin-left: 4px;
   font-feature-settings: "tnum";
 }
 
-.container-panel-stopped {
-  color: alpha(currentColor, 0.6);
-}
-
 .container-panel-info {
   font-size: 0.9em;
-  color: alpha(currentColor, 0.7);
-}
-
-.container-panel-unhealthy {
-  color: #e66100;
 }
 
 .container-panel-status {
   font-style: italic;
-  color: alpha(currentColor, 0.7);
 }
 
 .container-panel-busy {
@@ -29,7 +21,6 @@
   margin: 0 6px 0 12px;
   font-size: 0.85em;
   font-feature-settings: "tnum";
-  color: alpha(currentColor, 0.7);
 }
 
 .container-panel-group {
@@ -40,7 +31,6 @@
   margin: 0 6px;
   font-weight: normal;
   font-feature-settings: "tnum";
-  color: alpha(currentColor, 0.7);
 }
 
 .container-panel-group-button {
@@ -50,9 +40,15 @@
 
 .container-panel-group-button:hover,
 .container-panel-group-button:focus {
-  background-color: alpha(currentColor, 0.1);
+  background-color: rgba(127, 127, 127, 0.2);
 }
 
 .container-panel-grouped {
   padding-left: 32px;
 }
+
+/* Status dots (GNOME palette); idle grey reads on light and dark menus. */
+.container-panel-dot-running { color: #2ec27e; }
+.container-panel-dot-pending { color: #e5a50a; }
+.container-panel-dot-warning { color: #e66100; }
+.container-panel-dot-idle    { color: #9a9996; }

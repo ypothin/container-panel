@@ -6,6 +6,7 @@ import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import {OPACITY_SECONDARY, OPACITY_STOPPED} from './style.js';
 import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const KIND_ICON = {
@@ -43,12 +44,14 @@ class GroupItem extends PopupMenu.PopupBaseMenuItem {
             style_class: 'container-panel-stats',
             y_align: Clutter.ActorAlign.CENTER,
             visible: false,
+            opacity: OPACITY_SECONDARY,
         });
         this.add_child(this._statsLabel);
 
         this._countLabel = new St.Label({
             style_class: 'container-panel-group-count',
             y_align: Clutter.ActorAlign.CENTER,
+            opacity: OPACITY_SECONDARY,
         });
         this.add_child(this._countLabel);
 
@@ -89,10 +92,7 @@ class GroupItem extends PopupMenu.PopupBaseMenuItem {
             ? _('Pod %s, %d of %d running').format(group.name, group.running, total)
             : _('Compose project %s, %d of %d running').format(group.name, group.running, total);
 
-        if (group.running === 0)
-            this.add_style_class_name('container-panel-stopped');
-        else
-            this.remove_style_class_name('container-panel-stopped');
+        this.label.opacity = group.running > 0 ? 255 : OPACITY_STOPPED;
 
         this._syncBusy();
     }
