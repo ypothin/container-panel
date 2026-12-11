@@ -15,6 +15,7 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 
 import {podmanInstalled, activatePodmanSocket} from '../backend/detect.js';
 import {ContainerStore} from '../model/store.js';
+import {StatsPoller} from '../model/stats.js';
 import {ContainerItem} from './containerItem.js';
 
 const ENGINE_NAME = {podman: 'Podman', docker: 'Docker'};
@@ -69,9 +70,17 @@ class ContainerIndicator extends PanelMenu.Button {
             'changed::show-stopped', () => this._sync(),
             'changed::panel-icon', () => this._syncPanelIcon(),
             this);
+        // Stats cost requests: poll only while the menu is open.
+        this._stats = new StatsPoller();
+        this._stats.connectObject('updated', () => this._applyStats(), this);
         this.menu.connectObject('open-state-changed', (_menu, open) => {
-            if (open)
+            if (open) {
                 this._store.refresh();
+                this._stats.start(() => this._statsTargets());
+            } else {
+                this._stats.stop();
+                this._applyStats();
+            }
         }, this);
 
         this._sync();
@@ -164,8 +173,23 @@ class ContainerIndicator extends PanelMenu.Button {
                 s.items.set(c.id, item);
             }
             item.update(c);
+            item.setStats(this._stats.get(c.id));
             s.section.moveMenuItem(item, i + 2); // after header + status
         });
+    }
+
+    _statsTargets() {
+        return this._store.engines.map(e => ({
+            client: e.client,
+            ids: e.containers.filter(c => c.state === 'running').map(c => c.id),
+        }));
+    }
+
+    _applyStats() {
+        for (const s of this._sections.values()) {
+            for (const [id, item] of s.items)
+                item.setStats(this._stats.get(id));
+        }
     }
 
     _buildEmptyState() {
@@ -219,6 +243,9 @@ class ContainerIndicator extends PanelMenu.Button {
     destroy() {
         this._cancellable.cancel();
         this._settings.disconnectObject(this);
+        this._stats.disconnectObject(this);
+        this._stats.destroy();
+        this._stats = null;
         this._store.disconnectObject(this);
         this._store.destroy();
         this._store = null;

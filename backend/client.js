@@ -209,3 +209,41 @@ export function summarize(c) {
         pod: c.Pod || null,      // Podman only
     };
 }
+
+/**
+ * Normalises one GET /containers/{id}/stats?stream=false answer.
+ * CPU follows the Docker convention: 100% = one full core.
+ *
+ * @returns {{cpu: number|null, mem: number|null, memLimit: number|null,
+ *   pids: number|null, netRx: number, netTx: number}}
+ */
+export function summarizeStats(s) {
+    const cpu = s.cpu_stats ?? {};
+    const pre = s.precpu_stats ?? {};
+    const cpuDelta = (cpu.cpu_usage?.total_usage ?? 0) - (pre.cpu_usage?.total_usage ?? 0);
+    const sysDelta = (cpu.system_cpu_usage ?? 0) - (pre.system_cpu_usage ?? 0);
+    const cpus = cpu.online_cpus || cpu.cpu_usage?.percpu_usage?.length || 1;
+    const cpuPercent = pre.system_cpu_usage && sysDelta > 0 && cpuDelta >= 0
+        ? (cpuDelta / sysDelta) * cpus * 100
+        : null; // no previous sample yet
+
+    // Like the docker CLI: page cache that can be reclaimed is not "used".
+    const mem = s.memory_stats ?? {};
+    const cache = mem.stats?.inactive_file ?? mem.stats?.total_inactive_file ?? 0;
+    const used = mem.usage !== undefined ? Math.max(0, mem.usage - cache) : null;
+
+    let netRx = 0, netTx = 0;
+    for (const n of Object.values(s.networks ?? {})) {
+        netRx += n.rx_bytes ?? 0;
+        netTx += n.tx_bytes ?? 0;
+    }
+
+    return {
+        cpu: cpuPercent,
+        mem: used,
+        memLimit: mem.limit ?? null,
+        pids: s.pids_stats?.current ?? null,
+        netRx,
+        netTx,
+    };
+}

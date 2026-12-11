@@ -2,11 +2,13 @@
 // submenu survives live refreshes.
 
 import GObject from 'gi://GObject';
+import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import St from 'gi://St';
+import Clutter from 'gi://Clutter';
 
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
-import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {gettext as _, ngettext} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const STATE_ICON = {
     running: 'media-playback-start-symbolic',
@@ -31,8 +33,35 @@ function iconFor(c) {
     return STATE_ICON[c.state] ?? 'dialog-question-symbolic';
 }
 
-function infoText(c) {
+// Locale-aware like GLib.format_size: "3,2 %" in French, "3.2%" in English.
+const cpuFormat = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 1});
+const cpuFormatRound = new Intl.NumberFormat(undefined, {style: 'percent', maximumFractionDigits: 0});
+
+function formatCpu(cpu) {
+    if (cpu === null)
+        return '–';
+    return (cpu < 10 ? cpuFormat : cpuFormatRound).format(cpu / 100);
+}
+
+function formatMem(bytes) {
+    return bytes === null ? '–' : GLib.format_size(bytes);
+}
+
+/** Short form for the row: "3.2% · 45.1 MB". */
+function statsSummary(s) {
+    return `${formatCpu(s.cpu)} · ${formatMem(s.mem)}`;
+}
+
+function infoText(c, stats = null) {
     const lines = [c.image, c.status];
+    if (stats) {
+        const pids = stats.pids ?? 0;
+        lines.push(_('CPU %s · RAM %s · %s').format(
+            formatCpu(stats.cpu), formatMem(stats.mem),
+            ngettext('%d process', '%d processes', pids).format(pids)));
+        lines.push(_('Network ↓ %s ↑ %s').format(
+            GLib.format_size(stats.netRx), GLib.format_size(stats.netTx)));
+    }
     if (c.health)
         lines.push(_('Health: %s').format(c.health));
     if (c.composeProject)
@@ -54,10 +83,36 @@ class ContainerItem extends PopupMenu.PopupSubMenuMenuItem {
         this._layout = null;   // what the submenu was built for
         this._info = null;
         this._busy = null;     // verb in progress, e.g. 'stop'
+        this._stats = null;    // latest StatsPoller value, only while the menu is open
+
+        // Row layout is [icon][label][expander][triangle]: put the summary
+        // before the triangle so it sits on the right.
+        this._statsLabel = new St.Label({
+            style_class: 'container-panel-stats',
+            y_align: Clutter.ActorAlign.CENTER,
+            visible: false,
+        });
+        if (this._triangleBin)
+            this.insert_child_below(this._statsLabel, this._triangleBin);
+        else
+            this.add_child(this._statsLabel);
+
         this.destroyed = false;
         this.connect('destroy', () => {
             this.destroyed = true;
         });
+    }
+
+    /** @param {object|null} stats summarizeStats() result, or null to hide */
+    setStats(stats) {
+        if (this.destroyed)
+            return;
+        this._stats = this.container?.state === 'running' ? stats : null;
+        this._statsLabel.visible = this._stats !== null;
+        if (this._stats)
+            this._statsLabel.text = statsSummary(this._stats);
+        if (this._info)
+            this._info.label.text = infoText(this.container, this._stats);
     }
 
     /** Shows "name — stopping…" until clearBusy(); stop can take 10 s. */
@@ -100,7 +155,7 @@ class ContainerItem extends PopupMenu.PopupSubMenuMenuItem {
             this._layout = layout;
             this._rebuild(c);
         } else {
-            this._info.label.text = infoText(c);
+            this._info.label.text = infoText(c, this._stats);
         }
     }
 
@@ -108,7 +163,7 @@ class ContainerItem extends PopupMenu.PopupSubMenuMenuItem {
         const sub = this.menu;
         sub.removeAll();
 
-        this._info = new PopupMenu.PopupMenuItem(infoText(c), {reactive: false});
+        this._info = new PopupMenu.PopupMenuItem(infoText(c, this._stats), {reactive: false});
         this._info.label.add_style_class_name('container-panel-info');
         sub.addMenuItem(this._info);
 

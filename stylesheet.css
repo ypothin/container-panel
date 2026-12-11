@@ -24,3 +24,10 @@
 .container-panel-busy {
   font-style: italic;
 }
+
+.container-panel-stats {
+  margin: 0 6px 0 12px;
+  font-size: 0.85em;
+  font-feature-settings: "tnum";
+  color: alpha(currentColor, 0.7);
+}

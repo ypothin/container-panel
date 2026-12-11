@@ -33,7 +33,8 @@ function describe(menu, depth = 0) {
             continue;
         }
         const text = it.label?.text?.replace(/\n/g, ' | ') ?? `<${it.constructor.name}>`;
-        out.push(`${'  '.repeat(depth)}- ${text}${it.icon ? ` [${it.icon.icon_name}]` : ''}`);
+        const stats = it._statsLabel?.visible ? ` {${it._statsLabel.text}}` : '';
+        out.push(`${'  '.repeat(depth)}- ${text}${it.icon ? ` [${it.icon.icon_name}]` : ''}${stats}`);
         if (it.menu && it.menu !== menu && it.menu.isOpen)
             out.push(...describe(it.menu, depth + 1));
     }

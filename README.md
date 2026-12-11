@@ -10,6 +10,8 @@ Extension GNOME Shell (51+) pour un accès rapide aux conteneurs **Podman** et *
 - Liste **en temps réel** (flux `/events`) pour chaque moteur détecté : statut, image, uptime, santé, projet compose
 - Reconnexion automatique si le moteur redémarre (backoff 1 → 30 s, immédiat à l'ouverture du menu)
 - Le menu se met à jour sans se refermer (éléments réutilisés)
+- Stats CPU / RAM sur chaque conteneur actif, détail (processus, réseau) dans le sous-menu.
+  Demandées toutes les 2 s **uniquement quand le menu est ouvert**
 - Démarrer / arrêter / redémarrer / mettre en pause, avec état « arrêt en cours… »
 - Ports cliquables (ouverts dans le navigateur)
 - Ouvrir un shell (`exec -it`) ou suivre les logs dans le terminal
@@ -24,6 +26,7 @@ Voir [docs/adr/0001-backend-api-socket.md](docs/adr/0001-backend-api-socket.md).
 extension.js          enable()/disable()
 backend/client.js     API compatible Docker sur socket Unix (Soup 3) — sans dépendance au Shell
 backend/detect.js     détection des sockets, activation de podman.socket
+model/stats.js        stats CPU/RAM, interrogées seulement menu ouvert — sans dépendance au Shell
 model/store.js        état en direct : /events → re-list (debounce) → 'changed' — sans dépendance au Shell
 ui/indicator.js       bouton du panneau + menu, réconcilié avec le store
 ui/containerItem.js   un conteneur (sous-menu mis à jour sur place)
@@ -37,6 +40,7 @@ systemctl --user enable --now podman.socket   # une fois
 gjs -m tests/smoke.js                          # teste le backend sans le Shell
 gjs -m tests/smoke.js --events 30              # écoute les événements 30 s
 gjs -m tests/store.js 30                       # affiche chaque changement du store pendant 30 s
+gjs -m tests/stats.js 10                       # stats des conteneurs actifs pendant 10 s
 tests/run-headless.sh                          # test de bout en bout dans un GNOME Shell headless isolé
 tools/install-dev.sh                           # lien dans ~/.local/share/gnome-shell/extensions
 ```
@@ -67,7 +71,7 @@ Logs : `journalctl -f -o cat /usr/bin/gnome-shell`
 - [x] Store + flux `/events` avec reconnexion (backoff)
 - [x] Test de bout en bout headless
 - [ ] Regroupement par pod / projet compose
-- [ ] Stats CPU/RAM à l'ouverture du menu
+- [x] Stats CPU/RAM à l'ouverture du menu
 - [ ] Images, volumes, suppression avec confirmation
 - [ ] Traduction française (gettext)
 - [ ] Trouver un nom plus cool
