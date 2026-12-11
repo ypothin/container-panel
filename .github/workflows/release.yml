@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# On a version tag (v0.2.0...): run every check, build the package and attach
+# it to a GitHub release. The version in metadata.json must match the tag.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: fedora:45
+    timeout-minutes: 20
+    steps:
+      - name: Install tools
+        run: dnf install -y --setopt=install_weak_deps=False gjs glib2 gettext gnome-shell nodejs-npm python3 unzip git diffutils
+
+      - uses: actions/checkout@v7
+
+      - name: Tag matches metadata.json
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("metadata.json"))["version-name"])')
+          if [ "v$version" != "$TAG" ]; then
+            echo "Tag $TAG does not match version-name $version in metadata.json" >&2
+            exit 1
+          fi
+
+      - name: Run checks and build
+        run: tools/ci.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package
+          path: dist/*.shell-extension.zip
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the release
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: package
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TAG" \
+            --generate-notes ./*.shell-extension.zip

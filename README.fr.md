@@ -251,6 +251,26 @@ podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db
 podman volume rm cp-vol-used cp-vol-unused
 ```
 
+### Intégration continue et versions
+
+Les GitHub Actions (`.github/workflows/`) tournent dans un conteneur Fedora 45, qui fournit GNOME Shell 51 :
+
+- **CI** (à chaque push et pull request) : `tools/ci.sh`, c'est-à-dire lint, tests unitaires,
+  scripts shell, compilation stricte du schéma, traductions (complètes, modèle à jour avec le code)
+  et construction de l'archive. L'archive est jointe au run. `tools/ci.sh` donne le même résultat en local.
+- **Release** (sur un tag `v*`) : les mêmes vérifications, puis une release GitHub avec l'archive jointe.
+- **Dependabot** met à jour les actions et ESLint, une fois par mois.
+
+Les tests qui ont besoin d'un moteur en marche (`tests/run-headless.sh`, `tests/smoke.js`…) ne sont pas lancés par la CI.
+
+Pour publier une version : mettre à jour `version-name` dans `metadata.json`, commiter, puis
+
+```bash
+git tag v0.2.0 && git push origin v0.2.0
+```
+
+La release échoue si le tag ne correspond pas à `version-name`.
+
 ## Feuille de route
 
 - [x] Liste en temps réel, actions, ports, shell et logs

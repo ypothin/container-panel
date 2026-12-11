@@ -1,0 +1,14 @@
+# Keeps the GitHub Actions and the ESLint dev dependencies up to date.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      eslint:
+        patterns: ['*']

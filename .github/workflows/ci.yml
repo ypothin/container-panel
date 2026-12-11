@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Lint, unit tests, schema, translations and package build on every push and
+# pull request. The same checks run locally with tools/ci.sh.
+name: CI
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # Fedora 45 ships GNOME Shell 51, the version the extension targets.
+    container: fedora:45
+    timeout-minutes: 20
+    steps:
+      - name: Install tools
+        run: dnf install -y --setopt=install_weak_deps=False gjs glib2 gettext gnome-shell nodejs-npm python3 unzip git diffutils
+
+      - uses: actions/checkout@v7
+
+      - name: Run checks
+        run: tools/ci.sh
+
+      - name: Upload package
+        uses: actions/upload-artifact@v7
+        with:
+          name: container-panel-extension
+          path: dist/*.shell-extension.zip
+          if-no-files-found: error
