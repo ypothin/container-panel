@@ -1,247 +1,256 @@
 # Container Panel
 
-Extension GNOME Shell pour gérer vos conteneurs **Podman** et **Docker** depuis la barre du haut :
-voir ce qui tourne, combien de ressources ça consomme, et démarrer, arrêter, ouvrir un shell ou lire
-les logs en deux clics.
+**English** · [Français](README.fr.md)
+
+A GNOME Shell extension to manage your **Podman** and **Docker** containers from the top bar:
+see what is running and how much it uses, and start, stop, open a shell or read the logs in two
+clicks.
 
 <p align="center">
-  <img src="docs/screenshot-menu.png" alt="Menu de l'extension : un projet compose « shop » déplié avec ses services db et web, les stats CPU et RAM, et les actions du conteneur web" width="360">
+  <img src="docs/screenshot-menu.png" alt="The extension's menu: a compose project &quot;shop&quot; unfolded with its db and web services, CPU and RAM stats, and the web container's actions" width="360">
 </p>
 
-## Fonctionnalités
+## Features
 
-**Vue d'ensemble**
-- Icône dans la barre du haut avec le nombre de conteneurs actifs.
-- Liste mise à jour **en temps réel**. Le menu reste ouvert pendant les changements.
-- Une pastille indique l'état d'un coup d'œil : verte (actif), jaune (en pause, ou santé en cours
-  de vérification), orange (unhealthy), grise (arrêté), cercle vide (jamais démarré).
-- Pour chaque conteneur : état, image, uptime, santé (healthcheck), ports publiés.
-- Podman et Docker en même temps si les deux sont présents.
+**Overview**
+- Top bar icon with the number of running containers.
+- The list updates **in real time**. The menu stays open while things change.
+- A dot shows the state at a glance: green (running), yellow (paused, or health check starting),
+  orange (unhealthy), grey (stopped), empty ring (never started).
+- For each container: state, image, uptime, health (health check), published ports.
+- Podman and Docker side by side when both are present.
 
-**Ressources**
-- CPU et mémoire sur chaque conteneur actif. Le sous-menu ajoute le nombre de processus et le trafic réseau.
-- Comme dans `docker stats`, 100 % représente un cœur entier.
-- Les stats ne sont demandées que **pendant que le menu est ouvert**.
+**Resources**
+- CPU and memory on each running container. Its submenu adds the process count and network traffic.
+- As in `docker stats`, 100 % means one full core.
+- Stats are only requested **while the menu is open**.
 
 **Actions**
-- Démarrer, arrêter, redémarrer, mettre en pause ou reprendre.
-- Ouvrir un shell dans le conteneur, ou suivre ses logs, dans votre terminal.
-- Ouvrir un port publié dans le navigateur.
-- Copier l'identifiant du conteneur.
-- **Supprimer** un conteneur arrêté, après confirmation. La boîte rappelle ce qui est perdu (les
-  fichiers modifiés dans le conteneur) et ce qui est gardé (l'image, les volumes nommés). Une case
-  permet de supprimer aussi ses volumes anonymes, décochée par défaut. Un conteneur en cours
-  d'exécution n'a pas cette action : il faut d'abord l'arrêter. Si un autre conteneur en dépend
-  (`--requires`), Podman refuse et le message indique lequel supprimer d'abord.
+- Start, stop, restart, pause or resume.
+- Open a shell in the container, or follow its logs, in your terminal.
+- Open a published port in the browser.
+- Copy the container ID.
+- **Remove** a stopped container, after confirmation. The dialog says what is lost (files changed
+  inside the container) and what is kept (the image, named volumes). A checkbox, unticked by default,
+  also removes its anonymous volumes. A running container has no such action: stop it first. If
+  another container depends on it (`--requires`), Podman refuses and the message names the one to
+  remove first.
 
-**Images et volumes**
-- Deux sous-menus en bas du menu, avec le nombre et la taille totale.
-- Chaque image ou volume affiche sa taille et les conteneurs qui l'utilisent, même arrêtés.
-- Ce qui n'est utilisé par aucun conteneur peut être supprimé : un premier clic sur la corbeille
-  affiche « Supprimer ? », un second clic dans les 4 secondes confirme. Rien n'est jamais forcé : une
-  image ou un volume encore utilisé n'a pas de bouton, et le moteur refuserait de toute façon.
-- Supprimer une image taguée retire ce tag. L'image elle-même disparaît quand c'était son dernier tag.
+**Images and volumes**
+- Two submenus at the bottom of the menu, with the count and total size.
+- Each image or volume shows its size and the containers using it, stopped ones included.
+- What no container uses can be removed: a first click on the trash button turns it into "Remove?",
+  a second click within 4 seconds confirms. Nothing is ever forced: an image or volume still in use
+  has no button, and the engine would refuse anyway.
+- Removing a tagged image removes that tag. The image itself goes when it was its last tag.
 
 **Notifications**
-- Un conteneur **s'arrête anormalement** : plantage (code de sortie autre que 0 ou qu'un signal d'arrêt),
-  ou tué par manque de mémoire. La notification propose **Show logs** et **Restart**.
-- Un conteneur **reste unhealthy** pendant 20 s. Une base qui rate quelques checks pendant son
-  démarrage ne déclenche rien.
-- Les arrêts demandés depuis l'extension ne sont jamais signalés. Un conteneur qui plante en boucle
-  n'est signalé qu'une fois toutes les 2 minutes.
+- A container **stops unexpectedly**: a crash (exit code other than 0 or a stop signal), or killed
+  for lack of memory. The notification offers **Show logs** and **Restart**.
+- A container **stays unhealthy** for 20 s. A database failing a few checks while it starts triggers
+  nothing.
+- Stops requested from the extension are never reported. A container crashing in a loop is reported
+  at most once every 2 minutes.
 
-**Projets compose et pods**
-- Les conteneurs sont regroupés par projet compose (docker compose ou podman-compose) et par pod Podman.
-- Pour chaque groupe : nombre de conteneurs actifs (`2/3`) et stats cumulées. On replie ou déplie le groupe d'un clic sur son en-tête.
-- Les boutons ▶ et ■ démarrent ou arrêtent tout le groupe **dans l'ordre des dépendances**. Au démarrage, l'extension attend qu'une base soit « healthy » avant de lancer l'application qui en dépend. L'arrêt se fait dans l'ordre inverse.
-- Les services s'affichent sous leur nom de service compose. Le conteneur technique « infra » des pods est masqué.
+**Compose projects and pods**
+- Containers are grouped by compose project (docker compose or podman-compose) and by Podman pod.
+- For each group: running count (`2/3`) and summed stats. Click the header to fold or unfold it.
+- The ▶ and ■ buttons start or stop the whole group **in dependency order**. On start, the extension
+  waits for a database to be "healthy" before starting the application that depends on it. Stopping
+  goes in reverse order.
+- Services are shown under their compose service name. The pod's technical "infra" container is hidden.
 
-## Prérequis
+## Requirements
 
 - **GNOME Shell 51**.
-- **Podman 4 ou plus récent** (rootless ou rootful), et/ou **Docker**.
-- **L'API du moteur doit être accessible par son socket** :
-  - Podman rootless : `systemctl --user enable --now podman.socket`. L'extension propose aussi un bouton pour l'activer.
-  - Docker : être membre du groupe `docker`, ou utiliser Docker rootless.
-- Un terminal pour le shell et les logs. Par défaut c'est Ptyxis, qu'on peut changer dans les préférences.
+- **Podman 4 or later** (rootless or rootful), and/or **Docker**.
+- **The engine's API must be reachable through its socket**:
+  - Rootless Podman: `systemctl --user enable --now podman.socket`. The extension also offers a button for it.
+  - Docker: be in the `docker` group, or use rootless Docker.
+- A terminal for the shell and logs. Ptyxis by default, configurable in the preferences.
 
-L'extension cherche les sockets dans cet ordre : `$DOCKER_HOST` (s'il pointe vers un socket Unix),
+The extension looks for sockets in this order: `$DOCKER_HOST` (if it points to a Unix socket),
 `$XDG_RUNTIME_DIR/podman/podman.sock`, `$XDG_RUNTIME_DIR/docker.sock`, `/var/run/docker.sock`,
-puis `/run/podman/podman.sock`.
+then `/run/podman/podman.sock`.
 
 ## Installation
 
-### Depuis les sources
+### From source
 
 ```bash
-git clone <url-du-dépôt> container-panel
+git clone <repository-url> container-panel
 cd container-panel
 tools/install-dev.sh
 ```
 
-Le script crée un lien dans `~/.local/share/gnome-shell/extensions/` et compile le schéma des réglages.
-Ensuite, **déconnectez-vous et reconnectez-vous** : sous Wayland, GNOME Shell ne charge une nouvelle
-extension qu'à l'ouverture de session. Activez-la ensuite :
+The script creates a link in `~/.local/share/gnome-shell/extensions/` and compiles the settings
+schema. Then **log out and back in**: on Wayland, GNOME Shell only loads a new extension when the
+session starts. Then enable it:
 
 ```bash
 gnome-extensions enable container-panel@th3_cre4tor
 ```
 
-### Depuis une archive
+### From a package
 
 ```bash
-tools/pack.sh                                   # crée dist/container-panel@th3_cre4tor.shell-extension.zip
+tools/pack.sh                                   # creates dist/container-panel@th3_cre4tor.shell-extension.zip
 gnome-extensions install --force dist/container-panel@th3_cre4tor.shell-extension.zip
 ```
 
-Puis déconnexion, reconnexion et `gnome-extensions enable`, comme ci-dessus.
+Then log out, log in and `gnome-extensions enable`, as above.
 
-## Utilisation
+## Usage
 
-- **Cliquez sur l'icône** pour ouvrir la liste. Les conteneurs actifs apparaissent en premier.
-- **Cliquez sur un conteneur** pour voir ses détails et ses actions.
-- **Cliquez sur l'en-tête d'un groupe** pour le replier ou le déplier. Les boutons ▶ et ■ agissent sur tout le groupe.
-- Pendant une action, le conteneur indique ce qui se passe : « stopping… », ou « waiting for db… » quand il attend une dépendance.
-- En cas d'échec, une notification explique pourquoi, par exemple « mig exited with code 3 ».
+- **Click the icon** to open the list. Running containers come first.
+- **Click a container** to see its details and actions.
+- **Click a group header** to fold or unfold it. The ▶ and ■ buttons act on the whole group.
+- During an action, the container says what is going on: "stopping…", or "waiting for db…" while
+  it waits for a dependency.
+- If something fails, a notification explains why, for example "mig exited with code 3".
 
-## Préférences
+## Preferences
 
-Ouvrez-les depuis le menu (**Preferences**) ou avec `gnome-extensions prefs container-panel@th3_cre4tor`.
+Open them from the menu (**Preferences**) or with `gnome-extensions prefs container-panel@th3_cre4tor`.
 
-| Réglage | Effet | Valeur par défaut |
+| Setting | Effect | Default |
 |---|---|---|
-| Container engine | Moteurs affichés : tous ceux trouvés, Podman seul ou Docker seul | Auto |
-| Top bar icon | Icône de la barre du haut, parmi plusieurs dessins ou celle de votre thème d'icônes | Conteneur vertical |
-| Show stopped containers | Afficher aussi les conteneurs arrêtés | Oui |
-| Container stopped unexpectedly | Notifier les plantages et les manques de mémoire | Oui |
-| Container became unhealthy | Notifier un conteneur resté unhealthy 20 s | Oui |
-| Terminal command | Terminal lancé pour le shell et les logs, appelé ainsi : `<terminal> -- <commande>` | `ptyxis` |
+| Container engine | Engines shown: every one found, Podman only or Docker only | Auto |
+| Top bar icon | Top bar icon, among several drawings or the one from your icon theme | Vertical container |
+| Show stopped containers | Also list stopped containers | On |
+| Container stopped unexpectedly | Notify crashes and out-of-memory kills | On |
+| Container became unhealthy | Notify a container unhealthy for 20 s | On |
+| Terminal command | Terminal started for the shell and logs, called as `<terminal> -- <command>` | `ptyxis` |
 
-## Ressources et confidentialité
+## Resources and privacy
 
-- L'extension ne parle qu'au **socket local** du moteur : aucun accès réseau, aucune donnée envoyée ailleurs.
-- **Au repos, rien n'est interrogé en boucle.** Les changements arrivent par le flux d'événements du moteur, et la liste n'est relue que lorsqu'un événement la modifie.
-- Les stats ne sont demandées que pendant que le menu est ouvert, une fois toutes les 2 s.
-- Les images et volumes sont relus à chaque ouverture du menu (quatre requêtes par moteur), pas en continu.
-- Si le moteur s'arrête, l'extension se reconnecte toute seule. Elle réessaie après 1 s, puis attend un peu plus à chaque échec, jusqu'à 30 s au maximum. Elle réessaie aussi immédiatement à chaque ouverture du menu.
+- The extension only talks to the engine's **local socket**: no network access, no data sent anywhere.
+- **Nothing is polled while idle.** Changes come through the engine's event stream, and the list is
+  only read again when an event changes it.
+- Stats are only requested while the menu is open, once every 2 s.
+- Images and volumes are read each time the menu opens (four requests per engine), not continuously.
+- If the engine stops, the extension reconnects by itself. It retries after 1 s, then waits a little
+  longer after each failure, up to 30 s. It also retries at once each time the menu opens.
 
-## Dépannage
+## Troubleshooting
 
-| Symptôme | Solution |
+| Symptom | Solution |
 |---|---|
-| « No container engine reachable » | Le socket n'est pas actif : `systemctl --user enable --now podman.socket`, ou bouton « Enable Podman socket » dans le menu |
-| Docker n'apparaît pas | Vérifier l'accès au socket : `docker ps` doit marcher sans `sudo` (groupe `docker`) |
-| L'extension n'apparaît pas après installation | Se déconnecter puis se reconnecter (Wayland), puis `gnome-extensions enable …` |
-| « Open shell » ou « Follow logs » n'ouvre rien | Régler le terminal dans les préférences. Il doit accepter `-- <commande>` (Ptyxis, GNOME Console, GNOME Terminal) |
-| Une modification du code n'est pas prise en compte | GNOME Shell garde le code en mémoire : se reconnecter, ou tester avec `tools/run-nested.sh` (voir Développement) |
-| Autre problème | Les logs : `journalctl -f -o cat /usr/bin/gnome-shell` |
+| "No container engine reachable" | The socket is not active: `systemctl --user enable --now podman.socket`, or the "Enable Podman socket" button in the menu |
+| Docker does not show up | Check access to the socket: `docker ps` must work without `sudo` (`docker` group) |
+| The extension does not show up after installing | Log out and back in (Wayland), then `gnome-extensions enable …` |
+| "Open shell" or "Follow logs" opens nothing | Set the terminal in the preferences. It must accept `-- <command>` (Ptyxis, GNOME Console, GNOME Terminal) |
+| A code change is not taken into account | GNOME Shell keeps the code in memory: log in again, or test with `tools/run-nested.sh` (see Development) |
+| Anything else | The logs: `journalctl -f -o cat /usr/bin/gnome-shell` |
 
-**Limites connues**
-- Pour un projet **podman-compose**, les conditions « healthy » de `depends_on` ne sont pas enregistrées sur les conteneurs. « Tout démarrer » attend donc seulement que les dépendances soient démarrées.
-- L'option compose `restart: true` n'est pas gérée. Elle sert à redémarrer les conteneurs dépendants quand une dépendance redémarre.
-- Un `docker stop` ou `podman stop` lancé en ligne de commande sur une application qui sort avec un
-  code d'erreur quand elle reçoit SIGTERM est signalé comme un plantage. Depuis l'extension, ce n'est
-  pas le cas.
-- Pendant que le menu est ouvert, le texte d'uptime (« Up 5 minutes ») n'est pas mis à jour. Il est rafraîchi à chaque ouverture.
+**Known limitations**
+- For a **podman-compose** project, `depends_on` "healthy" conditions are not recorded on the
+  containers. "Start all" therefore only waits for dependencies to be started.
+- The compose option `restart: true` is not handled. It restarts dependent containers when a
+  dependency restarts.
+- A `docker stop` or `podman stop` run from the command line, on an application that exits with an
+  error code on SIGTERM, is reported as a crash. Stops from the extension are not.
+- While the menu is open, the uptime text ("Up 5 minutes") is not updated. It is refreshed each time
+  the menu opens.
 
-## Langues
+## Languages
 
-L'interface est disponible en **anglais** (langue source) et en **français**. Elle suit la langue de
-votre session. Les textes d'état rédigés par le moteur lui-même (« Up 3 hours », « Exited (0) 5 minutes
-ago ») restent en anglais.
+The interface is available in **English** (source language) and **French**. It follows your
+session's language. Status texts written by the engine itself ("Up 3 hours", "Exited (0) 5 minutes
+ago") stay in English.
 
-## Développement
+## Development
 
 ### Architecture
 
-Les choix structurants sont décrits dans les ADR :
-[ADR-0001](docs/adr/0001-backend-api-socket.md) (API compatible Docker sur socket Unix) et
-[ADR-0002](docs/adr/0002-group-dependency-order.md) (ordre des dépendances des groupes).
+The structuring choices are described in the ADRs (in French):
+[ADR-0001](docs/adr/0001-backend-api-socket.md) (Docker-compatible API over a Unix socket) and
+[ADR-0002](docs/adr/0002-group-dependency-order.md) (dependency order for groups).
 
 ```
 extension.js            enable() / disable()
-prefs.js                préférences (libadwaita)
-po/                     traductions (gettext)
+prefs.js                preferences (libadwaita)
+po/                     translations (gettext)
 backend/
-  client.js             API compatible Docker sur socket Unix (libsoup 3)
-  detect.js             recherche des sockets, activation de podman.socket
+  client.js             Docker-compatible API over a Unix socket (libsoup 3)
+  detect.js             socket discovery, podman.socket activation
 model/
-  store.js              état en direct : flux /events → relecture de la liste → signal 'changed'
-  stats.js              stats CPU/RAM, uniquement menu ouvert
-  grouping.js           regroupement par projet compose / pod
-  dependencies.js       lecture des dépendances, vagues de démarrage
-  groupRunner.js        tout démarrer / tout arrêter dans l'ordre des dépendances
-  alerts.js             ce qui mérite une notification (plantage, mémoire, unhealthy)
-  resources.js          lignes des sous-menus images et volumes
-  ports.js              lien navigateur d'un port publié (IPv6, UDP)
+  store.js              live state: /events stream → list read again → 'changed' signal
+  stats.js              CPU/RAM stats, only while the menu is open
+  grouping.js           grouping by compose project / pod
+  dependencies.js       reading dependencies, start waves
+  groupRunner.js        start all / stop all in dependency order
+  alerts.js             what deserves a notification (crash, memory, unhealthy)
+  resources.js          rows of the images and volumes submenus
+  ports.js              browser link for a published port (IPv6, UDP)
 ui/
-  indicator.js          bouton de la barre du haut et menu
-  containerItem.js      ligne d'un conteneur et son sous-menu
-  groupItem.js          en-tête d'un projet compose ou d'un pod
-  notifier.js           notifications GNOME avec actions
-  removeDialog.js       confirmation avant suppression d'un conteneur
-  resourcesMenu.js      sous-menus images et volumes
-  style.js              opacités communes
-icons/                  icônes symboliques de la barre du haut
-schemas/                schéma GSettings
+  indicator.js          top bar button and menu
+  containerItem.js      a container's row and its submenu
+  groupItem.js          header of a compose project or pod
+  notifier.js           GNOME notifications with actions
+  removeDialog.js       confirmation before removing a container
+  resourcesMenu.js      images and volumes submenus
+  style.js              shared opacities
+icons/                  symbolic top bar icons
+schemas/                GSettings schema
 ```
 
-`backend/` et `model/` n'importent rien de GNOME Shell : ils se testent avec `gjs` seul.
+`backend/` and `model/` import nothing from GNOME Shell: they can be tested with plain `gjs`.
 
-### Tester sans se déconnecter
+### Testing without logging out
 
 ```bash
-sudo dnf install mutter-devkit   # une fois
-tools/run-nested.sh              # GNOME Shell dans une fenêtre, avec le code actuel
-tools/run-nested.sh --reset      # idem, en repartant des réglages par défaut
+sudo dnf install mutter-devkit   # once
+tools/run-nested.sh              # GNOME Shell in a window, with the current code
+tools/run-nested.sh --reset      # same, starting from default settings
 ```
 
-Fermez la fenêtre et relancez pour tester la dernière version. Les réglages de ce Shell en fenêtre
-sont dans une base dconf séparée (`~/.config/dconf/container_panel_nested`) : votre session n'est pas modifiée.
+Close the window and run it again to test the latest code. This windowed Shell keeps its settings
+in a separate dconf database (`~/.config/dconf/container_panel_nested`): your session is not changed.
 
-### Traductions
+### Translations
 
-Les textes sont extraits avec gettext dans `po/container-panel.pot`. Chaque langue a son fichier
-`po/<langue>.po`.
+Strings are extracted with gettext into `po/container-panel.pot`. Each language has its own
+`po/<language>.po` file.
 
 ```bash
-tools/update-po.sh      # après avoir modifié des textes : met à jour le .pot et les .po
-tools/compile-po.sh     # compile vers locale/ (fait aussi par install-dev, run-nested et pack)
+tools/update-po.sh      # after changing strings: updates the .pot and every .po
+tools/compile-po.sh     # compiles into locale/ (also done by install-dev, run-nested and pack)
 ```
 
-Pour ajouter une langue :
-`msginit --locale=de_DE.UTF-8 --input=po/container-panel.pot --output=po/de.po`, puis traduire le fichier.
+To add a language:
+`msginit --locale=de_DE.UTF-8 --input=po/container-panel.pot --output=po/de.po`, then translate the file.
 
-### Vérification du code (lint)
+### Linting
 
-ESLint vérifie le code avec ses règles recommandées, adaptées à GJS (configuration dans
-`eslint.config.js`). Il faut Node.js, utilisé seulement pour le développement : rien de Node n'entre
-dans l'extension.
+ESLint checks the code with its recommended rules, adapted to GJS (configuration in
+`eslint.config.js`). It needs Node.js, used for development only: nothing from Node goes into the
+extension.
 
 ```bash
-npm install        # une fois : installe ESLint dans node_modules/
+npm install        # once: installs ESLint into node_modules/
 npm run lint
 ```
 
 ### Tests
 
 ```bash
-gjs -m tests/grouping.js                   # tests unitaires : regroupement
-gjs -m tests/dependencies.js               # tests unitaires : dépendances et vagues
-gjs -m tests/alerts.js                     # tests unitaires : détection des notifications
-gjs -m tests/resources.js                  # tests unitaires : images et volumes
-gjs -m tests/ports.js                      # tests unitaires : liens des ports
-gjs -m tests/smoke.js [--events 30]        # client contre le moteur réel (et flux d'événements)
-gjs -m tests/store.js 30                   # affiche chaque changement du store
-gjs -m tests/stats.js 10                   # stats des conteneurs actifs
-gjs -m tests/runner.js start|stop PROJET   # démarre / arrête un projet compose, avec chronologie
-tests/run-headless.sh                      # test de bout en bout dans un GNOME Shell headless isolé
+gjs -m tests/grouping.js                   # unit tests: grouping
+gjs -m tests/dependencies.js               # unit tests: dependencies and waves
+gjs -m tests/alerts.js                     # unit tests: notification detection
+gjs -m tests/resources.js                  # unit tests: images and volumes
+gjs -m tests/ports.js                      # unit tests: port links
+gjs -m tests/smoke.js [--events 30]        # client against the real engine (and event stream)
+gjs -m tests/store.js 30                   # prints every store change
+gjs -m tests/stats.js 10                   # stats of the running containers
+gjs -m tests/runner.js start|stop PROJECT  # starts / stops a compose project, with a timeline
+tests/run-headless.sh                      # end-to-end test in an isolated headless GNOME Shell
 ```
 
-`tests/run-headless.sh` lance un GNOME Shell sans écran, avec son propre bus D-Bus, son dconf et son
-dossier d'extensions. Une extension de test (`tests/harness@container-panel`) y pilote le vrai menu :
-actions, groupes, dépendances, notifications, images et volumes, suppression, désactivation puis réactivation. Le script crée des conteneurs de test
-sur le Podman local ; supprimez-les ensuite :
+`tests/run-headless.sh` starts a GNOME Shell without a screen, with its own D-Bus bus, dconf and
+extensions folder. A test extension (`tests/harness@container-panel`) drives the real menu in it:
+actions, groups, dependencies, notifications, images and volumes, removal, disabling and enabling
+again. The script creates test containers on the local Podman; remove them afterwards:
 
 ```bash
 podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db-1 \
@@ -249,21 +258,20 @@ podman rm -f cp-test cp-demo-web-1 cp-demo-db-1 cp-dc-web-1 cp-dc-mig-1 cp-dc-db
 podman volume rm cp-vol-used cp-vol-unused
 ```
 
-## Feuille de route
+## Roadmap
 
-- [x] Liste en temps réel, actions, ports, shell et logs
-- [x] Stats CPU et RAM
-- [x] Regroupement compose / pod, démarrage et arrêt dans l'ordre des dépendances
-- [x] Notification quand un conteneur s'arrête anormalement ou reste unhealthy
-- [x] Traduction française (et anglais, langue source)
-- [x] Images et volumes : taille, utilisation, suppression de ce qui est inutilisé
-- [x] Suppression de conteneur avec confirmation
-- [ ] Publication sur extensions.gnome.org
+- [x] Real-time list, actions, ports, shell and logs
+- [x] CPU and RAM stats
+- [x] Compose / pod grouping, start and stop in dependency order
+- [x] Notification when a container stops unexpectedly or stays unhealthy
+- [x] French translation (and English, the source language)
+- [x] Images and volumes: size, usage, removal of what is unused
+- [x] Container removal with confirmation
+- [ ] Publication on extensions.gnome.org
 
-## Licence
+## License
 
-[GNU GPL version 2 ou ultérieure](LICENSE) (`GPL-2.0-or-later`), comme GNOME Shell.
+[GNU GPL version 2 or later](LICENSE) (`GPL-2.0-or-later`), like GNOME Shell.
 
-L'extension est un logiciel libre et gratuit : vous pouvez l'utiliser, l'étudier, la modifier et la
-redistribuer. Une version modifiée que vous distribuez doit rester sous la même licence, avec son code
-source.
+The extension is free software, at no cost: you may use, study, change and redistribute it. A
+changed version you distribute must stay under the same license, with its source code.
