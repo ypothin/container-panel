@@ -6,5 +6,5 @@
   "settings-schema": "org.gnome.shell.extensions.container-panel",
   "gettext-domain": "container-panel",
   "url": "https://github.com/ypothin/container-panel",
-  "version-name": "0.1.0"
+  "version-name": "1.0.0"
 }

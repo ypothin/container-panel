@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: container-panel 0.1.0\n"
+"Project-Id-Version: container-panel 1.0.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 11:55+0100\n"
+"POT-Creation-Date: 2026-12-11 18:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,455 +18,455 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: prefs.js:18
+#: prefs.js:22
 msgid "General"
 msgstr ""
 
-#: prefs.js:24
+#: prefs.js:28
 msgid "Engine"
 msgstr ""
 
-#: prefs.js:28
+#: prefs.js:32
 msgid "Container engine"
 msgstr ""
 
-#: prefs.js:29
+#: prefs.js:33
 msgid "Auto shows every engine found"
 msgstr ""
 
-#: prefs.js:30
+#: prefs.js:34
 msgid "Auto"
 msgstr ""
 
-#: prefs.js:39
+#: prefs.js:43
 msgid "Display"
 msgstr ""
 
-#: prefs.js:43
+#: prefs.js:47
 msgid "Top bar icon"
 msgstr ""
 
-#: prefs.js:44
+#: prefs.js:48
 msgid "Changes apply immediately"
 msgstr ""
 
-#: prefs.js:46
+#: prefs.js:50
 msgid "Shipping container, vertical"
 msgstr ""
 
-#: prefs.js:47
+#: prefs.js:51
 msgid "Shipping container"
 msgstr ""
 
-#: prefs.js:47
+#: prefs.js:51
 msgid "Stacked containers"
 msgstr ""
 
-#: prefs.js:47
+#: prefs.js:51
 msgid "Cube"
 msgstr ""
 
-#: prefs.js:48
+#: prefs.js:52
 msgid "Layers"
 msgstr ""
 
-#: prefs.js:48
+#: prefs.js:52
 msgid "Crane hook"
 msgstr ""
 
-#: prefs.js:48
+#: prefs.js:52
 msgid "Icon theme (package)"
 msgstr ""
 
-#: prefs.js:57
+#: prefs.js:61
 msgid "Show stopped containers"
 msgstr ""
 
-#: prefs.js:62
+#: prefs.js:66
 msgid "Notifications"
 msgstr ""
 
-#: prefs.js:66
+#: prefs.js:70
 msgid "Container stopped unexpectedly"
 msgstr ""
 
-#: prefs.js:67
+#: prefs.js:71
 msgid ""
 "Crash (exit code other than 0) or out of memory. Stops you ask for are not "
 "reported."
 msgstr ""
 
-#: prefs.js:73
+#: prefs.js:77
 msgid "Container became unhealthy"
 msgstr ""
 
-#: prefs.js:74
+#: prefs.js:78
 msgid "Its health check keeps failing for 20 seconds"
 msgstr ""
 
-#: prefs.js:81
+#: prefs.js:85
 msgid "Terminal"
 msgstr ""
 
-#: prefs.js:82
+#: prefs.js:88
 msgid ""
 "Used for \"Open shell\" and \"Follow logs\". Called as: <terminal> -- "
 "<command>"
 msgstr ""
 
-#: prefs.js:86
+#: prefs.js:92
 msgid "Terminal command"
 msgstr ""
 
-#: ui/containerItem.js:20
+#: ui/containerItem.js:24
 msgid "Running, unhealthy"
 msgstr ""
 
-#: ui/containerItem.js:22
+#: ui/containerItem.js:26
 msgid "Running, health check starting"
 msgstr ""
 
-#: ui/containerItem.js:23
+#: ui/containerItem.js:27
 msgid "Running"
 msgstr ""
 
-#: ui/containerItem.js:26
+#: ui/containerItem.js:30
 msgid "Paused"
 msgstr ""
 
-#: ui/containerItem.js:28
+#: ui/containerItem.js:32
 msgid "Restarting"
 msgstr ""
 
-#: ui/containerItem.js:30
+#: ui/containerItem.js:34
 msgid "Created, never started"
 msgstr ""
 
-#: ui/containerItem.js:31
+#: ui/containerItem.js:35
 msgid "Stopped"
 msgstr ""
 
-#: ui/containerItem.js:37 ui/containerItem.js:45 ui/groupItem.js:112
+#: ui/containerItem.js:41 ui/containerItem.js:49 ui/groupItem.js:115
 msgid "starting…"
 msgstr ""
 
-#: ui/containerItem.js:38 ui/containerItem.js:44 ui/groupItem.js:112
+#: ui/containerItem.js:42 ui/containerItem.js:48 ui/groupItem.js:115
 msgid "stopping…"
 msgstr ""
 
-#: ui/containerItem.js:39
+#: ui/containerItem.js:43
 msgid "restarting…"
 msgstr ""
 
-#: ui/containerItem.js:40
+#: ui/containerItem.js:44
 msgid "pausing…"
 msgstr ""
 
-#: ui/containerItem.js:41
+#: ui/containerItem.js:45
 msgid "resuming…"
 msgstr ""
 
-#: ui/containerItem.js:42
+#: ui/containerItem.js:46
 msgid "killing…"
 msgstr ""
 
-#: ui/containerItem.js:43 ui/resourcesMenu.js:115
+#: ui/containerItem.js:47 ui/resourcesMenu.js:123
 msgid "removing…"
 msgstr ""
 
-#: ui/containerItem.js:46
+#: ui/containerItem.js:50
 #, javascript-format
 msgid "waiting for %s…"
 msgstr ""
 
-#: ui/containerItem.js:72
+#: ui/containerItem.js:76
 msgid "healthy"
 msgstr ""
 
-#: ui/containerItem.js:74
+#: ui/containerItem.js:78
 msgid "unhealthy"
 msgstr ""
 
-#: ui/containerItem.js:76
+#: ui/containerItem.js:80
 msgid "starting"
 msgstr ""
 
-#: ui/containerItem.js:88
+#: ui/containerItem.js:92
 #, javascript-format
 msgid "CPU %s · RAM %s · %s"
 msgstr ""
 
-#: ui/containerItem.js:90
+#: ui/containerItem.js:94
 #, javascript-format
 msgid "%d process"
 msgid_plural "%d processes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/containerItem.js:91
+#: ui/containerItem.js:95
 #, javascript-format
 msgid "Network ↓ %s ↑ %s"
 msgstr ""
 
-#: ui/containerItem.js:95
+#: ui/containerItem.js:99
 #, javascript-format
 msgid "Health: %s"
 msgstr ""
 
-#: ui/containerItem.js:97
+#: ui/containerItem.js:101
 #, javascript-format
 msgid "Compose: %s"
 msgstr ""
 
-#: ui/containerItem.js:237
+#: ui/containerItem.js:246
 msgid "Open shell"
 msgstr ""
 
-#: ui/containerItem.js:241 ui/containerItem.js:246
+#: ui/containerItem.js:250 ui/containerItem.js:255
 msgid "Stop"
 msgstr ""
 
-#: ui/containerItem.js:242 ui/notifier.js:34
+#: ui/containerItem.js:251 ui/notifier.js:37
 msgid "Restart"
 msgstr ""
 
-#: ui/containerItem.js:243
+#: ui/containerItem.js:252
 msgid "Pause"
 msgstr ""
 
-#: ui/containerItem.js:245
+#: ui/containerItem.js:254
 msgid "Resume"
 msgstr ""
 
-#: ui/containerItem.js:248
+#: ui/containerItem.js:257
 msgid "Start"
 msgstr ""
 
-#: ui/containerItem.js:250
+#: ui/containerItem.js:259
 msgid "Remove…"
 msgstr ""
 
-#: ui/containerItem.js:253
+#: ui/containerItem.js:262
 msgid "Follow logs"
 msgstr ""
 
-#: ui/containerItem.js:255
+#: ui/containerItem.js:264
 msgid "Copy ID"
 msgstr ""
 
-#: ui/groupItem.js:58
+#: ui/groupItem.js:61
 msgid "Start all"
 msgstr ""
 
-#: ui/groupItem.js:59
+#: ui/groupItem.js:62
 msgid "Stop all"
 msgstr ""
 
-#: ui/groupItem.js:92
+#: ui/groupItem.js:95
 #, javascript-format
 msgid "Pod %s, %d of %d running"
 msgstr ""
 
-#: ui/groupItem.js:93
+#: ui/groupItem.js:96
 #, javascript-format
 msgid "Compose project %s, %d of %d running"
 msgstr ""
 
-#: ui/indicator.js:71
+#: ui/indicator.js:74
 msgid "Preferences"
 msgstr ""
 
-#: ui/indicator.js:177
+#: ui/indicator.js:180
 #, javascript-format
 msgid "Disconnected, reconnecting… (%s)"
 msgstr ""
 
-#: ui/indicator.js:178
+#: ui/indicator.js:181
 #, javascript-format
 msgid "Error: %s"
 msgstr ""
 
-#: ui/indicator.js:180
+#: ui/indicator.js:183
 msgid "Loading…"
 msgstr ""
 
-#: ui/indicator.js:182
+#: ui/indicator.js:185
 msgid "No running containers"
 msgstr ""
 
-#: ui/indicator.js:182
+#: ui/indicator.js:185
 msgid "No containers"
 msgstr ""
 
-#: ui/indicator.js:282
+#: ui/indicator.js:285
 msgid "No container engine reachable"
 msgstr ""
 
-#: ui/indicator.js:285
+#: ui/indicator.js:288
 msgid "Enable Podman socket"
 msgstr ""
 
-#: ui/indicator.js:339
+#: ui/indicator.js:342
 #, javascript-format
 msgid "Needed by %s: remove it first."
 msgstr ""
 
-#: ui/indicator.js:392
+#: ui/indicator.js:395
 #, javascript-format
 msgid "not started, %s failed"
 msgstr ""
 
-#: ui/indicator.js:394
+#: ui/indicator.js:397
 #, javascript-format
 msgid "not started, %s stayed unhealthy"
 msgstr ""
 
-#: ui/indicator.js:396
+#: ui/indicator.js:399
 #, javascript-format
 msgid "not started, %s exited with code %d"
 msgstr ""
 
-#: ui/indicator.js:398
+#: ui/indicator.js:401
 #, javascript-format
 msgid "not started, %s stopped"
 msgstr ""
 
-#: ui/indicator.js:400
+#: ui/indicator.js:403
 #, javascript-format
 msgid "not started, timed out waiting for %s"
 msgstr ""
 
-#: ui/indicator.js:419
+#: ui/indicator.js:422
 msgid "The container engine is no longer reachable."
 msgstr ""
 
-#: ui/notifier.js:32
+#: ui/notifier.js:35
 msgid "Show logs"
 msgstr ""
 
-#: ui/notifier.js:42
+#: ui/notifier.js:45
 #, javascript-format
 msgid "%s ran out of memory"
 msgstr ""
 
-#: ui/notifier.js:43
+#: ui/notifier.js:46
 msgid ""
 "It was killed by the out-of-memory killer. Its memory limit may be too low."
 msgstr ""
 
-#: ui/notifier.js:48
+#: ui/notifier.js:51
 #, javascript-format
 msgid "%s is unhealthy"
 msgstr ""
 
-#: ui/notifier.js:49
+#: ui/notifier.js:52
 msgid "Its health check is failing."
 msgstr ""
 
-#: ui/notifier.js:54
+#: ui/notifier.js:57
 #, javascript-format
 msgid "%s stopped unexpectedly"
 msgstr ""
 
-#: ui/notifier.js:55
+#: ui/notifier.js:58
 #, javascript-format
 msgid "It exited with code %d."
 msgstr ""
 
-#: ui/removeDialog.js:26
+#: ui/removeDialog.js:29
 msgid "Files changed inside the container are lost. Its image is kept."
 msgstr ""
 
-#: ui/removeDialog.js:28
+#: ui/removeDialog.js:31
 #, javascript-format
 msgid "Its named volume is kept."
 msgid_plural "Its %d named volumes are kept."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/removeDialog.js:32
+#: ui/removeDialog.js:35
 #, javascript-format
 msgid "Remove %s?"
 msgstr ""
 
-#: ui/removeDialog.js:37
+#: ui/removeDialog.js:40
 #, javascript-format
 msgid "Also remove its anonymous volume"
 msgid_plural "Also remove its %d anonymous volumes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: ui/removeDialog.js:43 ui/resourcesMenu.js:96
+#: ui/removeDialog.js:46 ui/resourcesMenu.js:104
 msgid "Remove"
 msgstr ""
 
-#: ui/removeDialog.js:50
+#: ui/removeDialog.js:53
 msgid "Cancel"
 msgstr ""
 
-#: ui/resourcesMenu.js:28
+#: ui/resourcesMenu.js:31
 msgctxt "image"
 msgid "unused"
 msgstr ""
 
-#: ui/resourcesMenu.js:30
+#: ui/resourcesMenu.js:33
 #, javascript-format
 msgctxt "image"
 msgid "used by %s and %d more"
-msgstr ""
-
-#: ui/resourcesMenu.js:31
-#, javascript-format
-msgctxt "image"
-msgid "used by %s"
 msgstr ""
 
 #: ui/resourcesMenu.js:34
+#, javascript-format
+msgctxt "image"
+msgid "used by %s"
+msgstr ""
+
+#: ui/resourcesMenu.js:37
 msgctxt "volume"
 msgid "unused"
 msgstr ""
 
-#: ui/resourcesMenu.js:36
+#: ui/resourcesMenu.js:39
 #, javascript-format
 msgctxt "volume"
 msgid "used by %s and %d more"
 msgstr ""
 
-#: ui/resourcesMenu.js:37
+#: ui/resourcesMenu.js:40
 #, javascript-format
 msgctxt "volume"
 msgid "used by %s"
 msgstr ""
 
-#: ui/resourcesMenu.js:85
+#: ui/resourcesMenu.js:93
 msgid "Remove?"
 msgstr ""
 
-#: ui/resourcesMenu.js:87
+#: ui/resourcesMenu.js:95
 msgid "Confirm removal"
 msgstr ""
 
-#: ui/resourcesMenu.js:157
+#: ui/resourcesMenu.js:165
 msgid "Images"
 msgstr ""
 
-#: ui/resourcesMenu.js:158
+#: ui/resourcesMenu.js:166
 msgid "Volumes"
 msgstr ""
 
-#: ui/resourcesMenu.js:190
+#: ui/resourcesMenu.js:185 ui/resourcesMenu.js:202
 msgid "Images and volumes"
 msgstr ""
 
-#: ui/resourcesMenu.js:212
+#: ui/resourcesMenu.js:224
 msgid "No images"
 msgstr ""
 
-#: ui/resourcesMenu.js:219
+#: ui/resourcesMenu.js:231
 msgctxt "volume"
 msgid "anonymous"
 msgstr ""
 
-#: ui/resourcesMenu.js:228
+#: ui/resourcesMenu.js:240
 msgid "No volumes"
 msgstr ""
